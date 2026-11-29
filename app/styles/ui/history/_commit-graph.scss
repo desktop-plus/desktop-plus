@@ -264,6 +264,7 @@
   .commitGraph-ref-labels {
     display: flex;
     flex: 0 1 auto;
+    justify-content: flex-end;
     min-width: 10ch;
     max-width: 45%;
     gap: 2px;
@@ -284,18 +285,13 @@
     gap: 2px;
     padding: 0 var(--spacing-half);
     border-radius: var(--border-radius);
-    background: #fff8d3;
-    color: #24292e;
+    background: var(--list-item-badge-background-color);
+    color: var(--list-item-badge-color);
     font-size: var(--font-size-sm);
     line-height: 16px;
 
     &.current {
-      background: #fff3c8;
       font-weight: var(--font-weight-semibold);
-    }
-
-    &.remote {
-      background: #fff8d3;
     }
 
     &.pull-request {
@@ -326,10 +322,6 @@
     border-left: 7px solid currentColor;
   }
 
-  .commitGraph-ref-tag {
-    background: #fff8d3;
-  }
-
   .commitGraph-ref-name {
     @include ellipsis;
     min-width: 0;
@@ -352,26 +344,33 @@
     .commitGraph-ref-labels.collapsible {
       flex-shrink: 0;
       min-width: 0;
+
+      .commitGraph-ref-label:not(.short) {
+        min-width: calc(12px + 2 * var(--spacing-half));
+        interpolate-size: allow-keywords;
+
+        .commitGraph-ref-icon {
+          display: block;
+        }
+
+        .commitGraph-ref-name {
+          flex: 0 1 auto;
+          transition: width 125ms ease-out 75ms, margin-left 125ms ease-out 75ms;
+        }
+      }
+
+      &:not(:hover) .commitGraph-ref-label:not(.short) .commitGraph-ref-name {
+        width: 0;
+        // Cancels the label's gap so the collapsed pill stays symmetric
+        margin-left: -2px;
+        transition-delay: 0ms;
+      }
     }
+  }
 
-    .commitGraph-ref-labels.collapsible:not(:hover) .commitGraph-ref-label:not(.short) {
-      position: relative;
-      flex-shrink: 0;
-      min-width: max-content;
-      height: 16px;
-
-      .commitGraph-ref-icon {
-        display: block;
-      }
-
-      .commitGraph-ref-name {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-      }
+  @media (prefers-reduced-motion: reduce) {
+    .commitGraph-ref-name {
+      transition: none !important;
     }
   }
 
@@ -441,6 +440,7 @@
       stroke: var(--box-selected-background-color);
     }
 
+    .commitGraph-ref-label,
     .commitGraph-unpushed-indicator {
       color: var(--list-item-selected-badge-color);
       background: var(--list-item-selected-badge-background-color);
@@ -453,6 +453,7 @@
       fill: white;
     }
 
+    .commitGraph-ref-label,
     .commitGraph-unpushed-indicator {
       color: var(--list-item-selected-active-badge-color);
       background: var(--list-item-selected-active-badge-background-color);
