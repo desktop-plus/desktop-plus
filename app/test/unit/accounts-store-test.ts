@@ -106,7 +106,7 @@ describe('AccountsStore', () => {
       await accountsStore.addAccount(
         new Account(
           newAccountLogin,
-          '',
+          'https://api.github.com',
           'dotcom',
           'deadbeef',
           [],

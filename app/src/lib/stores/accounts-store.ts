@@ -39,6 +39,14 @@ import {
 import { IOAuthToken } from '../oauth-token'
 import { deserializeAccountCredential } from '../account-credential'
 import {
+  CommitIdentityMode,
+  ICommitIdentityEdit,
+  ICommitIdentitySettings,
+  isCommitIdentitySettings,
+  isValidManagedCommitIdentity,
+  refreshManagedCommitIdentities,
+} from '../managed-commit-identity'
+import {
   AccountRequiresSignInError,
   CredentialSessions,
   IAccountTokenExpiration,
@@ -197,6 +205,9 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
    * entries were written by other app windows and are kept.
    */
   private ownUserKeys = new Set<string>()
+  private commitIdentitySettings: ICommitIdentitySettings
+  /** The persisted commit identity settings this window last merged. */
+  private syncedCommitIdentitySettings: string | null = null
 
   /** A promise that will resolve when the accounts have been loaded. */
   private loadingPromise: Promise<void>
@@ -219,6 +230,15 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
 
     this.dataStore = dataStore
     this.secureStore = secureStore
+    const savedIdentities = dataStore.getItem('commit-identity-settings')
+    const settings: unknown =
+      savedIdentities == null
+        ? { mode: 'git', identities: [] }
+        : JSON.parse(savedIdentities)
+    if (!isCommitIdentitySettings(settings)) {
+      throw new Error('Unable to load managed commit identity settings.')
+    }
+    this.commitIdentitySettings = settings
     this.credentials = new CredentialSessions(
       secureStore,
       {
@@ -257,6 +277,46 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
     await this.loadingPromise
 
     return this.accounts.slice()
+  }
+
+  /** Current credential-free identities, including accounts which have signed out. */
+  public getCommitIdentitySettings(): ICommitIdentitySettings {
+    this.syncCommitIdentitySettings()
+    return this.commitIdentitySettings
+  }
+
+  /** Save only explicitly edited fields, preserving concurrent API profile refreshes. */
+  public updateCommitIdentitySettings(
+    mode: CommitIdentityMode,
+    edits: ReadonlyArray<ICommitIdentityEdit>
+  ): void {
+    this.syncCommitIdentitySettings()
+    const identities = this.commitIdentitySettings.identities.map(identity => {
+      const edit = edits.find(e => getAccountKey(e) === getAccountKey(identity))
+      const updated = {
+        ...identity,
+        name: edit?.name ?? identity.name,
+        email: edit?.email ?? identity.email,
+        nameOverridden: edit?.name !== undefined || identity.nameOverridden,
+        emailOverridden: edit?.email !== undefined || identity.emailOverridden,
+      }
+      if (
+        (mode === 'desktop' || edit !== undefined) &&
+        !isValidManagedCommitIdentity(updated)
+      ) {
+        throw new Error('Enter a valid commit name and email for each account.')
+      }
+      return updated
+    })
+    if (
+      edits.some(
+        e => !identities.some(i => getAccountKey(i) === getAccountKey(e))
+      )
+    ) {
+      throw new Error('The account identity is no longer available.')
+    }
+    this.commitIdentitySettings = { mode, identities }
+    this.saveCommitIdentitySettings()
   }
 
   /** Notify once per account when invalid credentials sign it out. */
@@ -690,6 +750,13 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
         account.name,
         account.plan
       )
+      this.commitIdentitySettings = {
+        ...this.commitIdentitySettings,
+        identities: refreshManagedCommitIdentities(
+          this.commitIdentitySettings.identities,
+          [accountWithoutToken]
+        ),
+      }
 
       registerSelfHostedAccountEndpoint(accountWithoutToken)
 
@@ -764,6 +831,15 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
   private save() {
     const persisted = parsePersistedUsers(this.dataStore.getItem('users'))
     this.forgetAccountsRemovedElsewhere(persisted)
+    this.syncCommitIdentitySettings()
+    this.commitIdentitySettings = {
+      ...this.commitIdentitySettings,
+      identities: refreshManagedCommitIdentities(
+        this.commitIdentitySettings.identities,
+        this.accounts
+      ),
+    }
+    this.saveCommitIdentitySettings()
     const usersWithoutTokens = this.accounts.map(account =>
       account.withToken('')
     )
@@ -781,6 +857,47 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
     this.ownUserKeys = new Set(usersWithoutTokens.map(getPersistedUserKey))
 
     this.emitUpdate(this.accounts)
+  }
+
+  private saveCommitIdentitySettings() {
+    this.dataStore.setItem(
+      'commit-identity-settings',
+      JSON.stringify(this.commitIdentitySettings)
+    )
+  }
+
+  /**
+   * Adopt settings persisted by other app windows, so writing this window's
+   * snapshot doesn't revert their mode or identity edits. Identities only this
+   * window knows about, such as those refreshed while loading, are kept.
+   */
+  private syncCommitIdentitySettings() {
+    const saved = this.dataStore.getItem('commit-identity-settings')
+    if (saved === null || saved === this.syncedCommitIdentitySettings) {
+      return
+    }
+    this.syncedCommitIdentitySettings = saved
+
+    let persisted: unknown
+    try {
+      persisted = JSON.parse(saved)
+    } catch {}
+    if (!isCommitIdentitySettings(persisted)) {
+      log.error('Ignoring invalid persisted commit identity settings.')
+      return
+    }
+
+    const persistedKeys = new Set(persisted.identities.map(getAccountKey))
+    const ownIdentities = this.commitIdentitySettings.identities.filter(
+      i => !persistedKeys.has(getAccountKey(i))
+    )
+    this.commitIdentitySettings = {
+      ...persisted,
+      identities: refreshManagedCommitIdentities(
+        [...persisted.identities, ...ownIdentities],
+        this.accounts
+      ),
+    }
   }
 }
 

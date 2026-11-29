@@ -39,6 +39,7 @@ import { CommitOptions, Foldout, FoldoutType } from '../../lib/app-state'
 import { IAvatarUser, getAvatarUserFromAuthor } from '../../models/avatar'
 import { showContextualMenu } from '../../lib/menu-item'
 import { Account } from '../../models/account'
+import { getFriendlyEndpoint, IAccountIdentity } from '../../models/account'
 import {
   CommitMessageAvatar,
   CommitMessageAvatarWarningType,
@@ -49,7 +50,6 @@ import {
   lookupPreferredEmail,
 } from '../../lib/email'
 import {
-  setGlobalConfigValue,
   IConfigValueOrigin,
   getOriginFilePath,
   isConditionalInclude,
@@ -95,6 +95,8 @@ import {
 } from '../dropdown-select-button'
 import { CSSTransition } from 'react-transition-group'
 import { CopilotCommitPanel } from './copilot-commit-panel'
+import { CommitIdentityMode } from '../../lib/managed-commit-identity'
+import { getRepositoryAccountIdentity } from '../../models/repository'
 
 /** Duration (in milliseconds) of the transition between commit modes */
 const CommitModeTransitionDuration = 300
@@ -126,11 +128,44 @@ function renderScopeValue(origin: IConfigValueOrigin): JSX.Element {
   return <span>{formatConfigScope(origin)}</span>
 }
 
-function formatConfigOriginTooltip(
-  fieldName: string,
+function renderConfigOriginSource(
   origin: IConfigValueOrigin,
   repositoryPath: string,
-  onRevealFile: () => void,
+  onRevealFile: () => void
+): JSX.Element {
+  return (
+    <>
+      <span className="config-origin-tooltip-label">Scope:</span>
+      {renderScopeValue(origin)}
+      <span className="config-origin-tooltip-label">File:</span>
+      <LinkButton onClick={onRevealFile}>
+        {formatConfigPath(origin, repositoryPath)}
+      </LinkButton>
+    </>
+  )
+}
+
+function renderManagedIdentitySource(
+  account: IAccountIdentity,
+  onOpenGitSettings: () => void
+): JSX.Element {
+  return (
+    <>
+      <span className="config-origin-tooltip-label">Scope:</span>
+      <span>
+        account identity for @{account.login} (
+        {getFriendlyEndpoint(account.endpoint)})
+      </span>
+      <span className="config-origin-tooltip-label">Edit:</span>
+      <LinkButton onClick={onOpenGitSettings}>Git settings</LinkButton>
+    </>
+  )
+}
+
+function formatConfigOriginTooltip(
+  fieldName: string,
+  value: string,
+  source: JSX.Element,
   warningMessage?: string,
   warningAccountLogin?: string,
   onOpenRepositoryRemoteSettings?: () => void
@@ -159,13 +194,8 @@ function formatConfigOriginTooltip(
         </>
       )}
       <span className="config-origin-tooltip-label">{fieldName}:</span>
-      <span>{origin.value}</span>
-      <span className="config-origin-tooltip-label">Scope:</span>
-      {renderScopeValue(origin)}
-      <span className="config-origin-tooltip-label">File:</span>
-      <LinkButton onClick={onRevealFile}>
-        {formatConfigPath(origin, repositoryPath)}
-      </LinkButton>
+      <span>{value}</span>
+      {source}
     </div>
   )
 }
@@ -189,6 +219,7 @@ interface ICreateCommitOptions {
 }
 
 interface ICommitMessageProps {
+  readonly commitIdentityMode?: CommitIdentityMode
   readonly onCreateCommit: (context: ICommitContext) => Promise<boolean>
   readonly branch: string | null
   readonly commitAuthor: CommitIdentity | null
@@ -308,6 +339,7 @@ interface ICommitMessageProps {
    * the repository state.
    */
   readonly onRefreshAuthor: () => void
+  readonly onUpdateCommitEmail: (email: string) => Promise<void>
 
   readonly onShowPopup: (popup: Popup) => void
   readonly onShowFoldout: (foldout: Foldout) => void
@@ -1213,6 +1245,12 @@ export class CommitMessage extends React.Component<
 
     const avatar = (
       <CommitMessageAvatar
+        managedAccount={
+          this.props.commitIdentityMode === 'desktop'
+            ? getRepositoryAccountIdentity(repository) ?? undefined
+            : undefined
+        }
+        managedAccountSignedOut={repositoryAccount == null}
         isActive={!this.isCopilotCommitMode}
         user={avatarUser}
         email={commitAuthor?.email}
@@ -1247,20 +1285,38 @@ export class CommitMessage extends React.Component<
     const warningAccountLogin = isMisattributed
       ? repositoryAccount?.login
       : undefined
-    const nameTooltip = commitAuthorNameOrigin
-      ? formatConfigOriginTooltip(
-          'Name',
+    // Managed identities reach Git via environment variables, so the Git
+    // config origins don't describe what will actually be used.
+    const managedAccount =
+      this.props.commitIdentityMode === 'desktop'
+        ? getRepositoryAccountIdentity(repository)
+        : null
+    const nameSource = managedAccount
+      ? renderManagedIdentitySource(managedAccount, this.onOpenGitSettings)
+      : commitAuthorNameOrigin
+      ? renderConfigOriginSource(
           commitAuthorNameOrigin,
           repoPath,
           this.onRevealNameConfigFile
         )
       : undefined
-    const emailTooltip = commitAuthorEmailOrigin
-      ? formatConfigOriginTooltip(
-          'Email',
+    const emailSource = managedAccount
+      ? renderManagedIdentitySource(managedAccount, this.onOpenGitSettings)
+      : commitAuthorEmailOrigin
+      ? renderConfigOriginSource(
           commitAuthorEmailOrigin,
           repoPath,
-          this.onRevealEmailConfigFile,
+          this.onRevealEmailConfigFile
+        )
+      : undefined
+    const nameTooltip = nameSource
+      ? formatConfigOriginTooltip('Name', commitAuthor.name, nameSource)
+      : undefined
+    const emailTooltip = emailSource
+      ? formatConfigOriginTooltip(
+          'Email',
+          commitAuthor.email,
+          emailSource,
           warningMessage,
           warningAccountLogin,
           this.onOpenRepositoryRemoteSettings
@@ -1318,7 +1374,7 @@ export class CommitMessage extends React.Component<
   }
 
   private onUpdateUserEmail = async (email: string) => {
-    await setGlobalConfigValue('user.email', email)
+    await this.props.onUpdateCommitEmail(email)
     this.props.onRefreshAuthor()
   }
 

@@ -15,8 +15,11 @@ import {
 import { showItemInFolder } from '../main-process-proxy'
 import memoizeOne from 'memoize-one'
 import { UpdateBranchStrategy } from '../../lib/update-branch-strategy'
+import { IManagedCommitIdentity } from '../../lib/managed-commit-identity'
 
 interface IGitConfigProps {
+  readonly managedCommitIdentityEnabled?: boolean
+  readonly managedCommitIdentity?: IManagedCommitIdentity
   readonly account: Account | null
 
   readonly gitConfigLocation: GitConfigLocation
@@ -79,7 +82,56 @@ export class GitConfig extends React.Component<IGitConfigProps> {
     }
   }
 
+  private renderUpdateBranchStrategy() {
+    return (
+      <div className="advanced-section update-branch-strategy">
+        <h2 id="update-branch-strategy-heading">
+          When updating from the default branch, I wish to
+        </h2>
+        <Row>
+          <RadioGroup<UpdateBranchStrategy>
+            ariaLabelledBy="update-branch-strategy-heading"
+            selectedKey={this.props.updateBranchStrategy}
+            radioButtonKeys={[
+              UpdateBranchStrategy.Merge,
+              UpdateBranchStrategy.Rebase,
+            ]}
+            onSelectionChanged={this.onUpdateBranchStrategyChanged}
+            renderRadioButtonLabelContents={
+              this.renderUpdateBranchStrategyLabel
+            }
+          />
+        </Row>
+      </div>
+    )
+  }
+
   public render() {
+    const identity = this.props.managedCommitIdentity
+    if (this.props.managedCommitIdentityEnabled) {
+      return (
+        <DialogContent>
+          {this.renderUpdateBranchStrategy()}
+          <h2>GitHub Desktop manages this repository's commit identity</h2>
+          {identity === undefined ? (
+            <p role="alert">
+              Sign in to this repository's account once to initialize its commit
+              identity.
+            </p>
+          ) : (
+            <p>
+              {identity.name} &lt;{identity.email}&gt;
+            </p>
+          )}
+          <p className="settings-description">
+            Edit this account's identity in{' '}
+            {__DARWIN__ ? 'Preferences' : 'Options'} &gt; Git. External
+            applications continue using the repository's existing Git
+            configuration.
+          </p>
+        </DialogContent>
+      )
+    }
     const configOptions = [GitConfigLocation.Global, GitConfigLocation.Local]
     const selectionOption =
       configOptions.find(o => o === this.props.gitConfigLocation) ??
@@ -87,25 +139,7 @@ export class GitConfig extends React.Component<IGitConfigProps> {
 
     return (
       <DialogContent className="git-config-tab">
-        <div className="advanced-section update-branch-strategy">
-          <h2 id="update-branch-strategy-heading">
-            When updating from the default branch, I wish to
-          </h2>
-          <Row>
-            <RadioGroup<UpdateBranchStrategy>
-              ariaLabelledBy="update-branch-strategy-heading"
-              selectedKey={this.props.updateBranchStrategy}
-              radioButtonKeys={[
-                UpdateBranchStrategy.Merge,
-                UpdateBranchStrategy.Rebase,
-              ]}
-              onSelectionChanged={this.onUpdateBranchStrategyChanged}
-              renderRadioButtonLabelContents={
-                this.renderUpdateBranchStrategyLabel
-              }
-            />
-          </Row>
-        </div>
+        {this.renderUpdateBranchStrategy()}
         <div className="advanced-section">
           <h2 id="git-config-heading">For this repository I wish to</h2>
           <Row>
