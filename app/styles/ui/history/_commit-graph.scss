@@ -264,12 +264,15 @@
   .commitGraph-ref-labels {
     display: flex;
     flex: 0 1 auto;
-    justify-content: flex-end;
     min-width: 10ch;
     max-width: 45%;
     gap: 2px;
     overflow: hidden;
     align-items: center;
+
+    &.tags {
+      justify-content: flex-end;
+    }
 
     &.compact {
       min-width: max-content;

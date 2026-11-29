@@ -101,6 +101,7 @@ export class CommitGraphCommitListItem extends React.PureComponent<ICommitGraphC
         {this.commitGraph_renderGraph()}
         <div className="commitGraph-commit-content">
           <div className="commitGraph-message">
+            {this.commitGraph_renderBranchLabels()}
             {this.commitGraph_renderCurrentCommitIndicator()}
             <CommitGraphSummary
               className={summaryClassNames}
@@ -110,7 +111,7 @@ export class CommitGraphCommitListItem extends React.PureComponent<ICommitGraphC
                 this.props.showConventionalCommitBadges
               }
             />
-            {this.commitGraph_renderBranchLabels()}
+            {this.commitGraph_renderTagLabels()}
           </div>
           <span className="commitGraph-date">
             {this.commitGraph_renderCommitTime(commit.author.date)}
@@ -290,28 +291,22 @@ export class CommitGraphCommitListItem extends React.PureComponent<ICommitGraphC
   }
 
   private commitGraph_renderBranchLabels() {
-    const tags = this.props.commit.tags
-    const labels = this.props.branches.map(branch =>
-      this.commitGraph_renderBranchLabel(branch)
+    const { branches } = this.props
+
+    return commitGraph_renderRefLabelGroup(
+      'branches',
+      branches.map(branch => branch.name),
+      branches.map(branch => this.commitGraph_renderBranchLabel(branch))
     )
-    const refNames = [
-      ...this.props.branches.map(branch => branch.name),
-      ...tags,
-    ]
-    const className = classNames('commitGraph-ref-labels', {
-      compact: commitGraph_isCompactRefLabelGroup(refNames),
-      collapsible: refNames.some(name => !commitGraph_isShortRefLabel(name)),
-    })
+  }
 
-    if (labels.length === 0 && tags.length === 0) {
-      return null
-    }
+  private commitGraph_renderTagLabels() {
+    const { tags } = this.props.commit
 
-    return (
-      <span className={className}>
-        {labels}
-        {tags.map(tag => this.commitGraph_renderTagLabel(tag))}
-      </span>
+    return commitGraph_renderRefLabelGroup(
+      'tags',
+      tags,
+      tags.map(tag => this.commitGraph_renderTagLabel(tag))
     )
   }
 
@@ -539,6 +534,23 @@ function commitGraph_isShortRefLabel(name: string) {
 
 function commitGraph_isCompactRefLabelGroup(names: ReadonlyArray<string>) {
   return names.length === 1 && commitGraph_isShortRefLabel(names[0]!)
+}
+
+function commitGraph_renderRefLabelGroup(
+  kind: 'branches' | 'tags',
+  names: ReadonlyArray<string>,
+  labels: ReadonlyArray<JSX.Element>
+) {
+  if (labels.length === 0) {
+    return null
+  }
+
+  const className = classNames('commitGraph-ref-labels', kind, {
+    compact: commitGraph_isCompactRefLabelGroup(names),
+    collapsible: names.some(name => !commitGraph_isShortRefLabel(name)),
+  })
+
+  return <span className={className}>{labels}</span>
 }
 
 function commitGraph_renderExpandedAuthor(
