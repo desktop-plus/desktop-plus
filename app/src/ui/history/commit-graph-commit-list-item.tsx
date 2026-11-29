@@ -101,7 +101,6 @@ export class CommitGraphCommitListItem extends React.PureComponent<ICommitGraphC
         {this.commitGraph_renderGraph()}
         <div className="commitGraph-commit-content">
           <div className="commitGraph-message">
-            {this.commitGraph_renderBranchLabels()}
             {this.commitGraph_renderCurrentCommitIndicator()}
             <CommitGraphSummary
               className={summaryClassNames}
@@ -111,6 +110,7 @@ export class CommitGraphCommitListItem extends React.PureComponent<ICommitGraphC
                 this.props.showConventionalCommitBadges
               }
             />
+            {this.commitGraph_renderBranchLabels()}
           </div>
           <span className="commitGraph-date">
             {this.commitGraph_renderCommitTime(commit.author.date)}
