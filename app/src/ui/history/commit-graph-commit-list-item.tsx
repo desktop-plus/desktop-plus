@@ -462,7 +462,7 @@ export class CommitGraphCommitListItem extends React.PureComponent<ICommitGraphC
     return this.props.preferAbsoluteDates ? (
       commitGraph_formatDate(date)
     ) : (
-      <RelativeTime date={date} tooltip={false} />
+      <RelativeTime date={date} />
     )
   }
 

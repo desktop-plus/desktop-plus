@@ -278,11 +278,7 @@ function renderRelativeTime(date: Date, preferAbsoluteDates: boolean) {
   return (
     <>
       {` • `}
-      {preferAbsoluteDates ? (
-        formatDate(date)
-      ) : (
-        <RelativeTime date={date} tooltip={!enableAccessibleListToolTips()} />
-      )}
+      {preferAbsoluteDates ? formatDate(date) : <RelativeTime date={date} />}
     </>
   )
 }
