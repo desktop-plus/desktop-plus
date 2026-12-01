@@ -104,7 +104,7 @@ export class Accounts extends React.Component<IAccountsProps, {}> {
             onClick={this.showAddAccountMenu}
             ariaHaspopup="menu"
           >
-            <Octicon symbol={octicons.plus} />
+            <Octicon symbol={octicons.plus} className="mr" />
             {__DARWIN__ ? 'Add Account' : 'Add account'}
             <Octicon symbol={octicons.triangleDown} />
           </Button>
