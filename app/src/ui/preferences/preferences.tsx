@@ -571,37 +571,41 @@ export class Preferences extends React.Component<
 
   private onDotComSignIn = () => {
     this.props.onDismissed()
-    this.props.dispatcher.showDotComSignInDialog()
+    this.props.dispatcher.showAccountSettingsSignIn('dotcom')
   }
 
   private onEnterpriseSignIn = () => {
     this.props.onDismissed()
-    this.props.dispatcher.showEnterpriseSignInDialog()
+    this.props.dispatcher.showAccountSettingsSignIn('enterprise')
+  }
+
+  private onManageRepositories = (account: Account) => {
+    this.props.dispatcher.showManageAccountRepositories(account)
   }
 
   private onBitbucketSignIn = () => {
     this.props.onDismissed()
-    this.props.dispatcher.showBitbucketSignInDialog()
+    this.props.dispatcher.showAccountSettingsSignIn('bitbucket')
   }
 
   private onGitLabSignIn = () => {
     this.props.onDismissed()
-    this.props.dispatcher.showGitLabSignInDialog()
+    this.props.dispatcher.showAccountSettingsSignIn('gitlab')
   }
 
   private onCodebergSignIn = () => {
     this.props.onDismissed()
-    this.props.dispatcher.showCodebergSignInDialog()
+    this.props.dispatcher.showAccountSettingsSignIn('codeberg')
   }
 
   private onGiteaSignIn = () => {
     this.props.onDismissed()
-    this.props.dispatcher.showGiteaSignInDialog()
+    this.props.dispatcher.showAccountSettingsSignIn('gitea')
   }
 
   private onSelfHostedSignIn = (apiType: SelfHostedApiType) => {
     this.props.onDismissed()
-    this.props.dispatcher.showSelfHostedSignInDialog(apiType)
+    this.props.dispatcher.showAccountSettingsSignIn({ selfHosted: apiType })
   }
 
   private onCopilotSignIn = () => {
@@ -668,6 +672,7 @@ export class Preferences extends React.Component<
             onGiteaSignIn={this.onGiteaSignIn}
             onSelfHostedSignIn={this.onSelfHostedSignIn}
             onLogout={this.onLogout}
+            onManageRepositories={this.onManageRepositories}
           />
         )
         break

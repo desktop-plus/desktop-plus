@@ -145,7 +145,10 @@ import { ValidNotificationPullRequestReviewState } from '../../lib/valid-notific
 import { UnreachableCommitsTab } from '../history/unreachable-commits-dialog'
 import { sendNonFatalException } from '../../lib/helpers/non-fatal-exception'
 import { SignInResult } from '../../lib/stores/sign-in-store'
-import { SelfHostedApiType } from '../../lib/stores/sign-in-store'
+import {
+  AccountSettingsSignInKind,
+  SelfHostedApiType,
+} from '../../lib/stores/sign-in-store'
 import { ICustomIntegration } from '../../lib/custom-integration'
 import { isAbsolute } from 'path'
 import { CLIAction } from '../../lib/cli-action'
@@ -1611,6 +1614,31 @@ export class Dispatcher {
   /** Explicitly change the account assigned to a local repository. */
   public updateRepositoryAccount(repository: Repository, login: string | null) {
     return this.appStore._updateRepositoryAccount(repository, login)
+  }
+
+  /** Show the dialog for assigning repositories to the account. */
+  public showManageAccountRepositories(account: Account) {
+    return this.appStore._showManageAccountRepositories(account)
+  }
+
+  /**
+   * Begin a sign-in from Account settings, offering to assign repositories
+   * when it adds a previously unknown account.
+   */
+  public showAccountSettingsSignIn(kind: AccountSettingsSignInKind) {
+    return this.appStore._showAccountSettingsSignIn(kind)
+  }
+
+  /**
+   * Assign the selected repositories to the account, clearing the assignment
+   * of shown repositories that were assigned to it but aren't selected.
+   */
+  public updateAccountRepositories(
+    account: Account,
+    shown: ReadonlySet<number>,
+    selected: ReadonlySet<number>
+  ) {
+    return this.appStore._updateAccountRepositories(account, shown, selected)
   }
 
   /** Resolve an account, prompting only for a user-initiated operation. */

@@ -132,9 +132,9 @@ export class RepositoryAccountDialog extends React.Component<
     return (
       <>
         <p>
-          Choose the account to use for GitHub API requests and HTTPS
-          authentication for {this.props.repository.name} on {friendlyEndpoint}.
-          This does not change your Git author name or email.
+          Choose the account to use for API requests and HTTPS authentication
+          for {this.props.repository.name} on {friendlyEndpoint}. This does not
+          change your Git author name or email.
         </p>
         <AccountPicker
           accounts={this.accounts}

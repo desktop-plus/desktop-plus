@@ -186,6 +186,16 @@ export const isSelfHostedApiType = (
 ): apiType is SelfHostedApiType =>
   apiType === 'gitlab' || apiType === 'forgejo' || apiType === 'gitea'
 
+/** A sign-in that can be started from Account settings. */
+export type AccountSettingsSignInKind =
+  | 'dotcom'
+  | 'enterprise'
+  | 'bitbucket'
+  | 'gitlab'
+  | 'codeberg'
+  | 'gitea'
+  | { readonly selfHosted: SelfHostedApiType }
+
 /** The path each provider serves its REST API at, relative to the web root. */
 const selfHostedApiPaths: Record<SelfHostedApiType, string> = {
   gitlab: GitLabApiPath,
