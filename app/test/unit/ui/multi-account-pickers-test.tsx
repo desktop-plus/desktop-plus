@@ -166,6 +166,8 @@ describe('account pickers with multiple accounts on one endpoint', () => {
             null,
             null,
             null,
+            null,
+            null,
             {},
             null,
             false,

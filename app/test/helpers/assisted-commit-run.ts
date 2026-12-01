@@ -139,6 +139,8 @@ export async function createAssistedCommitRunHarness(
       false,
       null,
       null,
+      null,
+      null,
       RegisteredDefaultBranch,
       {},
       null,

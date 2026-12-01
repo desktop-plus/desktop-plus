@@ -1,0 +1,40 @@
+// Tones of the palette repository icon colors, see `getRepositoryIconColorCss`.
+:root {
+  --repository-icon-color-red: #c22520;
+  --repository-icon-color-orange: #a34c0d;
+  --repository-icon-color-yellow: #806003;
+  --repository-icon-color-green: #22732f;
+  --repository-icon-color-teal: #107161;
+  --repository-icon-color-cyan: #0e6e82;
+  --repository-icon-color-blue: #1063c3;
+  --repository-icon-color-indigo: #4350ea;
+  --repository-icon-color-purple: #8836db;
+  --repository-icon-color-pink: #b7277b;
+  --repository-icon-color-brown: #885a3a;
+  --repository-icon-color-gray: #5d666e;
+}
+
+body.theme-dark {
+  --repository-icon-color-red: #ea8581;
+  --repository-icon-color-orange: #ef863c;
+  --repository-icon-color-yellow: #cc9a05;
+  --repository-icon-color-green: #36b94b;
+  --repository-icon-color-teal: #1ab59c;
+  --repository-icon-color-cyan: #17b0cf;
+  --repository-icon-color-blue: #62a5f2;
+  --repository-icon-color-indigo: #929af3;
+  --repository-icon-color-purple: #bc8deb;
+  --repository-icon-color-pink: #e481bb;
+  --repository-icon-color-brown: #c59878;
+  --repository-icon-color-gray: #9ba2aa;
+}
+
+.repository-list-item .icon-for-repository,
+#repository-settings .repository-icon {
+  color: var(--repository-icon-color, currentColor);
+}
+
+// The focused selected row's background would clash with custom colors
+.list-focus-container.focus-within .list-item.selected:not(.in-keyboard-insertion-mode) .repository-list-item .icon-for-repository {
+  color: var(--text-color);
+}

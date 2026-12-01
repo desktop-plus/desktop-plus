@@ -138,6 +138,8 @@ describe('CIStatus', () => {
       null,
       null,
       null,
+      null,
+      null,
       {},
       null,
       false,

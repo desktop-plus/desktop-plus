@@ -85,6 +85,10 @@ export interface IDatabaseRepository {
   readonly gitHubRepositoryID: number | null
   readonly path: string
   readonly alias: string | null
+  /** The octicon name of the custom icon, or null for the default */
+  readonly icon?: string | null
+  /** The icon color (a palette color id or `#rrggbb`), or null for the default */
+  readonly iconColor?: string | null
   readonly groupName: string | null
   readonly defaultBranch: string | null
   readonly missing: boolean

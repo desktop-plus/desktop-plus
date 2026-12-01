@@ -7167,6 +7167,19 @@ export class AppStore extends TypedBaseStore<IAppState> {
     )
   }
 
+  /** This shouldn't be called directly. See `Dispatcher`. */
+  public async _updateRepositoryIconAppearance(
+    repository: Repository,
+    icon: string | null,
+    iconColor: string | null
+  ): Promise<void> {
+    await this.repositoriesStore.updateRepositoryIconAppearance(
+      repository,
+      icon,
+      iconColor
+    )
+  }
+
   private updatePushPullFetchProgress(
     repository: Repository,
     pushPullFetchProgress: Progress | null

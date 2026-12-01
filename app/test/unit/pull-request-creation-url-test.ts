@@ -73,6 +73,8 @@ function createRepository(
     null,
     null,
     null,
+    null,
+    null,
     workflowPreferences
   ) as RepositoryWithGitHubRepository
 }

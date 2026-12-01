@@ -27,6 +27,8 @@ interface IOcticonProps {
   readonly tooltipDirection?: TooltipDirection
 
   readonly height?: number
+
+  readonly style?: React.CSSProperties
 }
 
 /**
@@ -96,6 +98,7 @@ export class Octicon extends React.Component<IOcticonProps, {}> {
         aria-hidden={ariaHidden}
         aria-label={title}
         className={className}
+        style={this.props.style}
         version="1.1"
         viewBox={viewBox}
         ref={this.svgRef}

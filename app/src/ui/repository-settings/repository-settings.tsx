@@ -43,6 +43,7 @@ import { UpdateBranchStrategy } from '../../lib/update-branch-strategy'
 import { EditorOverride } from '../../models/editor-override'
 import { Select } from '../lib/select'
 import { ICommitIdentitySettings } from '../../lib/managed-commit-identity'
+import { Appearance } from './appearance'
 
 interface IRepositorySettingsProps {
   readonly commitIdentitySettings?: ICommitIdentitySettings
@@ -60,6 +61,7 @@ export enum RepositorySettingsTab {
   IgnoredFiles,
   GitConfig,
   Integrations,
+  Appearance,
   ForkSettings,
 }
 
@@ -92,6 +94,9 @@ interface IRepositorySettingsState {
   readonly customEditor: ICustomIntegration
   readonly useSystemDefaultProgram: boolean
   readonly selectedLogin?: string | null
+  readonly alias: string
+  readonly iconColor: string | null
+  readonly icon: string | null
 }
 
 export class RepositorySettings extends React.Component<
@@ -135,6 +140,9 @@ export class RepositorySettings extends React.Component<
       },
       useSystemDefaultProgram:
         props.repository.customEditorOverride?.useSystemDefaultProgram ?? false,
+      alias: props.repository.alias ?? '',
+      iconColor: props.repository.iconColor,
+      icon: props.repository.icon,
     }
   }
 
@@ -257,6 +265,10 @@ export class RepositorySettings extends React.Component<
               <Octicon className="icon" symbol={octicons.person} />
               Integrations
             </span>
+            <span>
+              <Octicon className="icon" symbol={octicons.paintbrush} />
+              Appearance
+            </span>
             {showForkSettings && (
               <span>
                 <Octicon className="icon" symbol={octicons.repoForked} />
@@ -372,6 +384,20 @@ export class RepositorySettings extends React.Component<
             onUseSystemDefaultProgramChanged={
               this.onUseSystemDefaultProgramChanged
             }
+          />
+        )
+      }
+
+      case RepositorySettingsTab.Appearance: {
+        return (
+          <Appearance
+            repository={this.props.repository}
+            alias={this.state.alias}
+            iconColor={this.state.iconColor}
+            icon={this.state.icon}
+            onAliasChanged={this.onAliasChanged}
+            onIconColorChanged={this.onIconColorChanged}
+            onIconChanged={this.onIconChanged}
           />
         )
       }
@@ -629,6 +655,38 @@ export class RepositorySettings extends React.Component<
       )
     }
 
+    if (this.state.alias !== (repository.alias ?? '')) {
+      try {
+        await this.props.dispatcher.changeRepositoryAlias(
+          repository,
+          this.state.alias.trim() || null
+        )
+      } catch (e) {
+        log.error(
+          `RepositorySettings: unable to change alias at ${this.props.repository.path}`,
+          e
+        )
+        errors.push(`Failed changing the repository alias: ${e}`)
+      }
+    }
+
+    const { icon, iconColor } = this.state
+    if (iconColor !== repository.iconColor || icon !== repository.icon) {
+      try {
+        await this.props.dispatcher.updateRepositoryIconAppearance(
+          repository,
+          icon,
+          iconColor
+        )
+      } catch (e) {
+        log.error(
+          `RepositorySettings: unable to change icon appearance at ${this.props.repository.path}`,
+          e
+        )
+        errors.push(`Failed changing the repository icon: ${e}`)
+      }
+    }
+
     if (!errors.length) {
       this.props.onDismissed()
     } else {
@@ -712,6 +770,18 @@ export class RepositorySettings extends React.Component<
     useSystemDefaultProgram: boolean
   ) => {
     this.setState({ useSystemDefaultProgram })
+  }
+
+  private onAliasChanged = (alias: string) => {
+    this.setState({ alias })
+  }
+
+  private onIconColorChanged = (iconColor: string | null) => {
+    this.setState({ iconColor })
+  }
+
+  private onIconChanged = (icon: string | null) => {
+    this.setState({ icon })
   }
 }
 

@@ -230,6 +230,8 @@ export class RepositoriesStore extends TypedBaseStore<
         : await Promise.resolve(null), // Dexie gets confused if we return null
       repo.missing,
       repo.alias,
+      repo.icon ?? null,
+      repo.iconColor ?? null,
       repo.groupName,
       repo.defaultBranch,
       repo.workflowPreferences,
@@ -540,6 +542,17 @@ export class RepositoriesStore extends TypedBaseStore<
     this.emitUpdatedRepositories()
   }
 
+  /** Update the custom icon and icon color of the repository (null for the defaults). */
+  public async updateRepositoryIconAppearance(
+    repository: Repository,
+    icon: string | null,
+    iconColor: string | null
+  ): Promise<void> {
+    await this.db.repositories.update(repository.id, { icon, iconColor })
+
+    this.emitUpdatedRepositories()
+  }
+
   /**
    * Update the group name for a list of repositories in a single transaction.
    *
@@ -708,6 +721,8 @@ export class RepositoriesStore extends TypedBaseStore<
         repository.gitHubRepository,
         changes.missing ?? repository.missing,
         repository.alias,
+        repository.icon,
+        repository.iconColor,
         repository.groupName,
         repository.defaultBranch,
         repository.workflowPreferences,

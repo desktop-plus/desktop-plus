@@ -1114,6 +1114,19 @@ export class Dispatcher {
     )
   }
 
+  /** Update the custom icon and icon color of the repository (null for the defaults). */
+  public updateRepositoryIconAppearance(
+    repository: Repository,
+    icon: string | null,
+    iconColor: string | null
+  ): Promise<void> {
+    return this.appStore._updateRepositoryIconAppearance(
+      repository,
+      icon,
+      iconColor
+    )
+  }
+
   /** Rename the branch to a new name. */
   public renameBranch(
     repository: Repository,

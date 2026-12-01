@@ -306,6 +306,8 @@ describe('AppStore assisted runs with real hook interception', () => {
       github,
       false,
       null,
+      null,
+      null,
       local.groupName,
       local.defaultBranch,
       {},

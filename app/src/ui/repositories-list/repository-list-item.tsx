@@ -15,6 +15,7 @@ import { Tooltip } from '../lib/tooltip'
 import { enableAccessibleListToolTips } from '../../lib/feature-flag'
 import { TooltippedContent } from '../lib/tooltipped-content'
 import { FilesChangedBadge } from '../changes/files-changed-badge'
+import { getCustomRepositoryIconProps } from '../octicons/repository-icon'
 
 interface IRepositoryListItemProps {
   readonly repository: Repositoryish
@@ -101,6 +102,7 @@ export class RepositoryListItem extends React.Component<
         <Octicon
           className="icon-for-repository"
           symbol={iconForRepository(repository)}
+          {...getCustomRepositoryIconProps(repository)}
         />
 
         <div className={classNames(classNameList)}>

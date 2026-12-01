@@ -47,6 +47,8 @@ function repository(id: number, login: string | null, endpoint: string | null) {
     null,
     null,
     null,
+    null,
+    null,
     undefined,
     null,
     false,

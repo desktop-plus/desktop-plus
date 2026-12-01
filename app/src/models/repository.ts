@@ -46,6 +46,10 @@ export class Repository {
     public readonly gitHubRepository: GitHubRepository | null,
     public readonly missing: boolean,
     public readonly alias: string | null = null,
+    /** The octicon name of the custom icon, or null for the default. */
+    public readonly icon: string | null = null,
+    /** The icon color (a palette color id or `#rrggbb`), or null for the default. */
+    public readonly iconColor: string | null = null,
     public readonly groupName: string | null = null,
     public readonly defaultBranch: string | null = null,
     public readonly workflowPreferences: WorkflowPreferences = {},
@@ -84,6 +88,8 @@ export class Repository {
       gitHubRepository?.hash,
       this.missing,
       this.alias,
+      this.icon,
+      this.iconColor,
       this.groupName,
       this.defaultBranch,
       getCustomOverrideHash(this.customEditorOverride),

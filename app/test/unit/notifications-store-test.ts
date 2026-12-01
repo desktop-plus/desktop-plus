@@ -68,6 +68,8 @@ describe('NotificationsStore', async () => {
       null,
       null,
       null,
+      null,
+      null,
       {},
       null,
       false,

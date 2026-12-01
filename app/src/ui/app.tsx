@@ -75,6 +75,7 @@ import {
 } from './toolbar'
 import { iconForRepository, OcticonSymbol } from './octicons'
 import * as octicons from './octicons/octicons.generated'
+import { getCustomRepositoryIconProps } from './octicons/repository-icon'
 import {
   showCertificateTrustDialog,
   sendReady,
@@ -4084,6 +4085,7 @@ export class App extends React.Component<IAppProps, IAppState> {
     if (repository) {
       const alias = repository instanceof Repository ? repository.alias : null
       icon = iconForRepository(repository)
+      icon = getCustomRepositoryIconProps(repository).symbol ?? icon
       title = alias ?? repository.name
       if (selection?.type === SelectionType.Repository) {
         title += this.getWorktreeSuffix(repository, selection.state.worktrees)

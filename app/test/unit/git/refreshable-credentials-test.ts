@@ -192,6 +192,8 @@ describe('Refreshable credentials in Git', () => {
       null,
       null,
       null,
+      null,
+      null,
       {},
       null,
       false,
@@ -299,6 +301,8 @@ describe('Refreshable credentials in Git', () => {
         1
       ),
       false,
+      null,
+      null,
       null,
       null,
       null,

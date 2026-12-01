@@ -39,6 +39,8 @@ describe('Repository', () => {
         null,
         null,
         null,
+        null,
+        null,
         { updateBranchStrategy: UpdateBranchStrategy.Rebase }
       )
       assert.equal(
@@ -53,6 +55,8 @@ describe('Repository', () => {
         -1,
         null,
         false,
+        null,
+        null,
         null,
         null,
         null,

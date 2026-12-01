@@ -112,6 +112,8 @@ class TestRepositoriesStore extends RepositoriesStore {
         null,
         null,
         null,
+        null,
+        null,
         {},
         null,
         false,

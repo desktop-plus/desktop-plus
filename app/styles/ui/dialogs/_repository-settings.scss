@@ -4,9 +4,10 @@
   .dialog-content {
     min-height: 305px;
 
-    &.git-config-tab {
-      // The additional update strategy section makes this tab taller than the
-      // other repository settings, so keep the dialog usable on short screens.
+    &.git-config-tab,
+    &.appearance-tab {
+      // These tabs are taller than the other repository settings, so keep the
+      // dialog usable on short screens.
       max-height: 430px;
       overflow: auto;
     }
@@ -99,6 +100,117 @@
       .config-origin-detail {
         font-size: var(--font-size-xs);
         word-break: break-all;
+      }
+    }
+  }
+
+  .appearance-tab {
+    .appearance-preview {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-half);
+      margin-bottom: var(--spacing-double);
+      padding: var(--spacing);
+      border: var(--base-border);
+      border-radius: var(--border-radius);
+      background-color: var(--box-alt-background-color);
+
+      .repository-icon {
+        flex-shrink: 0;
+      }
+
+      .name {
+        @include ellipsis;
+        min-width: 0;
+      }
+
+      .alias {
+        font-style: italic;
+      }
+    }
+
+    .appearance-description {
+      margin-top: var(--spacing-half);
+      font-size: var(--font-size-sm);
+      color: var(--text-secondary-color);
+    }
+
+    .appearance-section {
+      margin-top: var(--spacing-double);
+    }
+
+    .grid-radio-group,
+    .color-picker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--spacing-half);
+    }
+
+    .color-picker .grid-radio-group {
+      display: contents;
+    }
+
+    .grid-radio-item,
+    .custom-color {
+      display: flex;
+      align-items: center;
+      height: 28px;
+      margin: 0;
+      color: var(--text-color);
+      background: transparent;
+      border: var(--base-border);
+      border-radius: var(--border-radius);
+      cursor: pointer;
+
+      &.selected {
+        border-color: var(--box-selected-active-background-color);
+        box-shadow: 0 0 0 1px var(--box-selected-active-background-color);
+      }
+    }
+
+    .grid-radio-item {
+      justify-content: center;
+      width: 28px;
+      padding: 0;
+
+      &:hover {
+        background-color: var(--box-hover-background-color);
+      }
+    }
+
+    .grid-radio-item,
+    input[type='color'] {
+      &:focus-visible {
+        outline: 2px solid var(--focus-color);
+        outline-offset: 1px;
+      }
+    }
+
+    .swatch-fill {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+
+      &.default {
+        border: 1px solid var(--text-secondary-color);
+        // A diagonal slash marks "no custom color"
+        background: linear-gradient(to top right, transparent calc(50% - 1px), var(--text-secondary-color) calc(50% - 1px), var(--text-secondary-color) calc(50% + 1px), transparent calc(50% + 1px));
+      }
+    }
+
+    .custom-color {
+      gap: var(--spacing-half);
+      padding: 0 var(--spacing-half) 0 2px;
+
+      input[type='color'] {
+        width: 24px;
+        height: 22px;
+        padding: 0;
+        margin: 0;
+        border: none;
+        background: transparent;
+        cursor: pointer;
       }
     }
   }

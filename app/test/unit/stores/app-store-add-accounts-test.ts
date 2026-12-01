@@ -1213,6 +1213,8 @@ describe('AppStore explicitly adding repositories', () => {
         null,
         null,
         null,
+        null,
+        null,
         {},
         null,
         false,
