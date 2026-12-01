@@ -45,7 +45,7 @@
     background: var(--box-alt-background-color);
   }
 
-  @container commit-graph (width < 360px) {
+  @container commit-graph (width < 550px) {
     .commitGraph-view {
       flex-flow: column nowrap;
     }
