@@ -128,7 +128,11 @@ export class ChooseTargetBranchDialog extends React.Component<
     }))
   }
 
-  private renderBranch = (item: IBranchListItem, matches: IMatches) => {
+  private renderBranch = (
+    item: IBranchListItem,
+    matches: IMatches,
+    authorDate: Date | undefined
+  ) => {
     const { branch } = item
     const checkboxValue = this.isBranchChecked(branch)
       ? CheckboxValue.On
@@ -141,13 +145,21 @@ export class ChooseTargetBranchDialog extends React.Component<
           value={checkboxValue}
           disabled={branch.name === this.props.currentBranch.name}
         />
-        {renderDefaultBranch(item, matches, this.props.currentBranch)}
+        {renderDefaultBranch(
+          item,
+          matches,
+          this.props.currentBranch,
+          authorDate
+        )}
       </div>
     )
   }
 
-  private getBranchAriaLabel = (item: IBranchListItem): string => {
-    const label = getDefaultAriaLabelForBranch(item)
+  private getBranchAriaLabel = (
+    item: IBranchListItem,
+    authorDate: Date | undefined
+  ): string => {
+    const label = getDefaultAriaLabelForBranch(item, authorDate)
     return this.isBranchChecked(item.branch)
       ? `${label}, checked`
       : `${label}, not checked`

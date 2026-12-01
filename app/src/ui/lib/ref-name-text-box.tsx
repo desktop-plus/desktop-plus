@@ -201,7 +201,11 @@ export class RefNameTextBox extends React.Component<
       return
     }
 
-    this.props.onValueChange?.(sanitizedValue)
+    if (this.props.onValueChange === undefined) {
+      return
+    }
+
+    this.props.onValueChange(sanitizedValue)
   }
 
   private onBlur = (proposedValue: string) => {

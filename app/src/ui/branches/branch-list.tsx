@@ -106,14 +106,18 @@ interface IBranchListProps {
   readonly textbox?: TextBox
 
   /** Aria label for a specific row */
-  readonly getBranchAriaLabel: (item: IBranchListItem) => string | undefined
+  readonly getBranchAriaLabel: (
+    item: IBranchListItem,
+    authorDate: Date | undefined
+  ) => string | undefined
 
   /**
    * Render function to apply to each branch in the list
    */
   readonly renderBranch: (
     item: IBranchListItem,
-    matches: IMatches
+    matches: IMatches,
+    authorDate: Date | undefined
   ) => JSX.Element
 
   /**
@@ -308,14 +312,13 @@ export class BranchList extends React.Component<IBranchListProps> {
   }
 
   private renderItem = (item: IBranchListItem, matches: IMatches) => {
-    return this.props.renderBranch(item, matches)
+    return this.props.renderBranch(item, matches, item.branch.tip.author.date)
   }
 
   private renderRowFocusTooltip = (
     item: IBranchListItem
   ): JSX.Element | string | null => {
     const { tip, name } = item.branch
-
     const authorDate = tip.author.date
 
     const absoluteDate = authorDate ? formatDate(authorDate) : null
@@ -348,7 +351,7 @@ export class BranchList extends React.Component<IBranchListProps> {
   }
 
   private getItemAriaLabel = (item: IBranchListItem) => {
-    return this.props.getBranchAriaLabel(item)
+    return this.props.getBranchAriaLabel(item, item.branch.tip.author.date)
   }
 
   private getGroupAriaLabel = (group: number) => {

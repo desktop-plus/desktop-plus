@@ -14,7 +14,6 @@ interface ILinuxExternalEditor {
  * This list contains all the external editors supported on Linux. Add a new
  * entry here to add support for your favorite editor.
  **/
-const HOME = process.env.HOME ?? process.cwd()
 const editors: ILinuxExternalEditor[] = [
   {
     name: 'Atom',
@@ -44,7 +43,7 @@ const editors: ILinuxExternalEditor[] = [
       '/usr/bin/code',
       '/mnt/c/Program Files/Microsoft VS Code/bin/code',
       '/var/lib/flatpak/app/com.visualstudio.code/current/active/export/bin/com.visualstudio.code',
-      `${HOME}/.local/share/flatpak/app/com.visualstudio.code/current/active/export/bin/com.visualstudio.code`,
+      '.local/share/flatpak/app/com.visualstudio.code/current/active/export/bin/com.visualstudio.code',
     ],
   },
   {
@@ -53,7 +52,7 @@ const editors: ILinuxExternalEditor[] = [
       '/snap/bin/code-insiders',
       '/usr/bin/code-insiders',
       '/var/lib/flatpak/app/com.visualstudio.code.insiders/current/active/export/bin/com.visualstudio.code.insiders',
-      `${HOME}/.local/share/flatpak/app/com.visualstudio.code.insiders/current/active/export/bin/com.visualstudio.code.insiders`,
+      '.local/share/flatpak/app/com.visualstudio.code.insiders/current/active/export/bin/com.visualstudio.code.insiders',
     ],
   },
   {
@@ -62,7 +61,7 @@ const editors: ILinuxExternalEditor[] = [
       '/usr/bin/codium',
       '/var/lib/flatpak/app/com.vscodium.codium/current/active/export/bin/com.vscodium.codium',
       '/usr/share/vscodium-bin/bin/codium',
-      `${HOME}/.local/share/flatpak/app/com.vscodium.codium/current/active/export/bin/com.vscodium.codium`,
+      '.local/share/flatpak/app/com.vscodium.codium/current/active/export/bin/com.vscodium.codium',
       '/snap/bin/codium',
     ],
   },
@@ -101,57 +100,48 @@ const editors: ILinuxExternalEditor[] = [
     name: 'JetBrains PhpStorm',
     paths: [
       '/snap/bin/phpstorm',
-      `${HOME}/.local/share/JetBrains/Toolbox/scripts/PhpStorm`,
+      '.local/share/JetBrains/Toolbox/scripts/PhpStorm',
     ],
   },
   {
     name: 'JetBrains WebStorm',
     paths: [
       '/snap/bin/webstorm',
-      `${HOME}/.local/share/JetBrains/Toolbox/scripts/webstorm`,
+      '.local/share/JetBrains/Toolbox/scripts/webstorm',
     ],
   },
   {
     name: 'IntelliJ IDEA',
-    paths: [
-      '/snap/bin/idea',
-      `${HOME}/.local/share/JetBrains/Toolbox/scripts/idea`,
-    ],
+    paths: ['/snap/bin/idea', '.local/share/JetBrains/Toolbox/scripts/idea'],
   },
   {
     name: 'IntelliJ IDEA Ultimate Edition',
     paths: [
       '/snap/bin/intellij-idea-ultimate',
       '/usr/bin/intellij-idea-ultimate-edition',
-      `${HOME}/.local/share/JetBrains/Toolbox/scripts/intellij-idea-ultimate`,
+      '.local/share/JetBrains/Toolbox/scripts/intellij-idea-ultimate',
     ],
   },
   {
     name: 'JetBrains Goland',
     paths: [
       '/snap/bin/goland',
-      `${HOME}/.local/share/JetBrains/Toolbox/scripts/goland`,
+      '.local/share/JetBrains/Toolbox/scripts/goland',
     ],
   },
   {
     name: 'JetBrains CLion',
-    paths: [
-      '/snap/bin/clion',
-      `${HOME}/.local/share/JetBrains/Toolbox/scripts/clion1`,
-    ],
+    paths: ['/snap/bin/clion', '.local/share/JetBrains/Toolbox/scripts/clion1'],
   },
   {
     name: 'JetBrains Rider',
-    paths: [
-      '/snap/bin/rider',
-      `${HOME}/.local/share/JetBrains/Toolbox/scripts/rider`,
-    ],
+    paths: ['/snap/bin/rider', '.local/share/JetBrains/Toolbox/scripts/rider'],
   },
   {
     name: 'JetBrains RubyMine',
     paths: [
       '/snap/bin/rubymine',
-      `${HOME}/.local/share/JetBrains/Toolbox/scripts/rubymine`,
+      '.local/share/JetBrains/Toolbox/scripts/rubymine',
     ],
   },
   {
@@ -159,21 +149,21 @@ const editors: ILinuxExternalEditor[] = [
     paths: [
       '/snap/bin/pycharm',
       '/snap/bin/pycharm-professional',
-      `${HOME}/.local/share/JetBrains/Toolbox/scripts/pycharm`,
+      '.local/share/JetBrains/Toolbox/scripts/pycharm',
     ],
   },
   {
     name: 'JetBrains RustRover',
     paths: [
       '/snap/bin/rustrover',
-      `${HOME}/.local/share/JetBrains/Toolbox/scripts/rustrover`,
+      '.local/share/JetBrains/Toolbox/scripts/rustrover',
     ],
   },
   {
     name: 'Android Studio',
     paths: [
       '/snap/bin/studio',
-      `${HOME}/.local/share/JetBrains/Toolbox/scripts/studio`,
+      '.local/share/JetBrains/Toolbox/scripts/studio',
     ],
   },
   {
@@ -218,11 +208,20 @@ const editors: ILinuxExternalEditor[] = [
       '/usr/bin/zedit',
       '/usr/bin/zeditor',
       '/usr/bin/zed-editor',
-      `${HOME}/.local/bin/zed`,
+      '~/.local/bin/zed',
       '/usr/bin/zed',
     ],
   },
 ]
+
+const HOME = process.env.HOME ?? process.cwd()
+
+function resolveHomeRelativePath(path: string): string {
+  if (path.startsWith('~/')) {
+    return `${HOME}/${path.slice(2)}`
+  }
+  return path.startsWith('/') ? path : `${HOME}/${path}`
+}
 
 async function getAvailablePath(paths: string[]): Promise<string | null> {
   for (const path of paths) {
@@ -239,7 +238,9 @@ export async function getAvailableEditors(): Promise<
 > {
   const resultsAndNulls = await Promise.all(
     editors.map(async editor => {
-      const path = await getAvailablePath(editor.paths)
+      const path = await getAvailablePath(
+        editor.paths.map(resolveHomeRelativePath)
+      )
       return path ? { editor: editor.name, path } : null
     })
   )

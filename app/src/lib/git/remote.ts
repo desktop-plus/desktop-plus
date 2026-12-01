@@ -18,22 +18,14 @@ export async function getRemotes(
   repository: Repository,
   options?: Pick<IGitStringExecutionOptions, 'env'>
 ): Promise<ReadonlyArray<IRemote>> {
-  return getRemotesFromPath(repository.path, options)
-}
-
-/**
- * List the remotes, sorted alphabetically by `name`, for a repository path.
- */
-export async function getRemotesFromPath(
-  path: string,
-  options?: Pick<IGitStringExecutionOptions, 'env'>
-): Promise<ReadonlyArray<IRemote>> {
   // Config queries also work outside repositories, where they can still return
   // global remotes. Preserve the empty result for non-repository directories.
-  const result = await git(['rev-parse', '--git-dir'], path, 'getRemotes', {
-    ...options,
-    expectedErrors: new Set([GitError.NotAGitRepository]),
-  })
+  const result = await git(
+    ['rev-parse', '--git-dir'],
+    repository.path,
+    'getRemotes',
+    { ...options, expectedErrors: new Set([GitError.NotAGitRepository]) }
+  )
 
   if (result.gitError === GitError.NotAGitRepository) {
     return []
@@ -44,7 +36,7 @@ export async function getRemotesFromPath(
   // and globally configured remotes should remain visible.
   const config = await git(
     ['config', '--null', '--get-regexp', '^remote\\..+\\.url$'],
-    path,
+    repository.path,
     'getRemotes',
     {
       ...options,
@@ -89,7 +81,7 @@ export async function getRemotesFromPath(
         '--',
         name,
       ],
-      path,
+      repository.path,
       'getRemotes',
       options
     )
@@ -98,6 +90,16 @@ export async function getRemotesFromPath(
   }
 
   return remotes
+}
+
+/**
+ * List the remotes, sorted alphabetically by `name`, for a repository path.
+ */
+export async function getRemotesFromPath(
+  path: string,
+  options?: Pick<IGitStringExecutionOptions, 'env'>
+): Promise<ReadonlyArray<IRemote>> {
+  return getRemotes(new Repository(path, -1, null, false), options)
 }
 export const memoizedGetRemotesFromPath = memoizeOne(getRemotesFromPath)
 

@@ -70,18 +70,16 @@ export function groupBranches(
       !b.isDesktopForkRemoteBranch
   )
   const branchComparer = getBranchComparer(sortOrder)
-  const sortedRemainingBranches = remainingBranches.sort((a, b) =>
+  remainingBranches.sort((a, b) =>
     // Local branches are always sorted above remote branches, regardless of the sort order
     a.type === b.type ? branchComparer(a, b) : a.type - b.type
   )
 
-  const remainingItems = sortedRemainingBranches.map(b => {
-    return {
-      text: [b.name],
-      id: b.name,
-      branch: b,
-    }
-  })
+  const remainingItems = remainingBranches.map(b => ({
+    text: [b.name],
+    id: b.name,
+    branch: b,
+  }))
   groups.push({
     identifier: 'other',
     items: remainingItems,

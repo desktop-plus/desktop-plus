@@ -69,21 +69,21 @@ export function installAuthenticatedImageFilter(
   })
 
   return (accounts: ReadonlyArray<EndpointToken>) => {
+    // The paths this filter matches only exist on GitHub hosts,
+    // never attach a third-party token
+    accounts = accounts.filter(
+      ({ apiType }) => apiType === 'dotcom' || apiType === 'enterprise'
+    )
+
     imageOrigins = new Map(
-      accounts
-        // The paths this filter matches only exist on GitHub hosts,
-        // never attach a third-party token
-        .filter(
-          ({ apiType }) => apiType === 'dotcom' || apiType === 'enterprise'
-        )
-        .map(({ endpoint, token }) => {
-          const origin = new URL(endpoint).origin
-          const previous = imageOrigins.get(origin)
-          // Keep the session across token rotation, but never across signout.
-          const session =
-            previous?.endpoint === endpoint ? previous.session : Symbol()
-          return [origin, { endpoint, token, session }]
-        })
+      accounts.map(({ endpoint, token }) => {
+        const origin = new URL(endpoint).origin
+        const previous = imageOrigins.get(origin)
+        // Keep the session across token rotation, but never across signout.
+        const session =
+          previous?.endpoint === endpoint ? previous.session : Symbol()
+        return [origin, { endpoint, token, session }]
+      })
     )
 
     // If we have a token for api.github.com, add another entry in our
