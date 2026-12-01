@@ -102,6 +102,7 @@ import type { IBYOKProvider } from '../lib/copilot/byok'
 import { getConflictResolutionModelDisplay } from '../lib/copilot/conflict-resolution-model'
 import { OpenWithExternalEditor } from './open-with-external-editor/open-with-external-editor'
 import { RepositorySettings } from './repository-settings'
+import { RepositorySettingsTab } from './repository-settings/repository-settings'
 import { RepositoryAccountDialog } from './repository-account/repository-account-dialog'
 import { ConfirmAccountSignOut } from './repository-account/confirm-account-sign-out'
 import { AppError } from './app-error'
@@ -3919,7 +3920,10 @@ export class App extends React.Component<IAppProps, IAppState> {
    * Show the settings for a repository that may not be selected, without
    * changing the selection.
    */
-  private showRepositorySettingsFor = async (repository: Repository) => {
+  private showRepositorySettingsFor = async (
+    repository: Repository,
+    initialSelectedTab?: RepositorySettingsTab
+  ) => {
     const selected = this.state.selectedState?.repository
     // The dialog reads the remote from the repository's state, which is only
     // loaded once the repository has been refreshed.
@@ -3930,6 +3934,7 @@ export class App extends React.Component<IAppProps, IAppState> {
     this.props.dispatcher.showPopup({
       type: PopupType.RepositorySettings,
       repository,
+      initialSelectedTab,
     })
   }
 
@@ -4164,10 +4169,10 @@ export class App extends React.Component<IAppProps, IAppState> {
     }
 
     const onChangeRepositoryAlias = (repository: Repository) => {
-      this.props.dispatcher.showPopup({
-        type: PopupType.ChangeRepositoryAlias,
+      this.showRepositorySettingsFor(
         repository,
-      })
+        RepositorySettingsTab.Appearance
+      )
     }
 
     const onRemoveRepositoryAlias = (repository: Repository) => {
