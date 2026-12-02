@@ -84,7 +84,7 @@ export class UpdateAvailable extends React.Component<IUpdateAvailableProps> {
 
     if (this.props.isUpdateShowcaseVisible) {
       const version =
-        this.props.newReleases !== null
+        this.props.newReleases !== null && this.props.newReleases.length > 0
           ? ` with Desktop Plus ${this.props.newReleases[0].latestVersion}`
           : ''
 
@@ -142,7 +142,7 @@ export class UpdateAvailable extends React.Component<IUpdateAvailableProps> {
     // shouldn't happen but even if it did it would just be a minor annoyance as
     // user would need to dismiss it again.
     const versionSeen =
-      this.props.newReleases === null
+      this.props.newReleases === null || this.props.newReleases.length === 0
         ? __APP_VERSION__
         : this.props.newReleases[0].latestVersion
 
@@ -151,7 +151,10 @@ export class UpdateAvailable extends React.Component<IUpdateAvailableProps> {
   }
 
   private showReleaseNotes = () => {
-    if (this.props.newReleases == null) {
+    if (
+      this.props.newReleases === null ||
+      this.props.newReleases.length === 0
+    ) {
       // if, for some reason we're not able to render the release notes we
       // should redirect the user to the website so we do _something_
       shell.openExternal(DesktopPlusReleaseNotesUri)
