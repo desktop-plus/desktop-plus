@@ -1598,9 +1598,14 @@ export class Dispatcher {
   /** Save Desktop's authorship mode and explicitly edited account identity fields. */
   public updateCommitIdentitySettings(
     mode: CommitIdentityMode,
-    edits: ReadonlyArray<ICommitIdentityEdit>
+    edits: ReadonlyArray<ICommitIdentityEdit>,
+    manageExternalApplications?: boolean
   ): Promise<void> {
-    return this.appStore._updateCommitIdentitySettings(mode, edits)
+    return this.appStore._updateCommitIdentitySettings(
+      mode,
+      edits,
+      manageExternalApplications
+    )
   }
 
   /** Update the identity supplying this repository's future commit email. */
@@ -1611,9 +1616,19 @@ export class Dispatcher {
     return this.appStore._updateCommitEmail(repository, email)
   }
 
-  /** Explicitly change the account assigned to a local repository. */
-  public updateRepositoryAccount(repository: Repository, login: string | null) {
-    return this.appStore._updateRepositoryAccount(repository, login)
+  /**
+   * Explicitly change the account assigned to a local repository.
+   *
+   * @param endpoint The endpoint of the account to assign. Required when
+   *                 assigning an account to a repository without a GitHub
+   *                 repository, and ignored otherwise.
+   */
+  public updateRepositoryAccount(
+    repository: Repository,
+    login: string | null,
+    endpoint?: string
+  ) {
+    return this.appStore._updateRepositoryAccount(repository, login, endpoint)
   }
 
   /** Show the dialog for assigning repositories to the account. */

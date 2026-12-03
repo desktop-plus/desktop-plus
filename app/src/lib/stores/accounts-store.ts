@@ -288,7 +288,9 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
   /** Save only explicitly edited fields, preserving concurrent API profile refreshes. */
   public updateCommitIdentitySettings(
     mode: CommitIdentityMode,
-    edits: ReadonlyArray<ICommitIdentityEdit>
+    edits: ReadonlyArray<ICommitIdentityEdit>,
+    manageExternalApplications = this.commitIdentitySettings
+      .manageExternalApplications ?? false
   ): void {
     this.syncCommitIdentitySettings()
     const identities = this.commitIdentitySettings.identities.map(identity => {
@@ -315,7 +317,11 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
     ) {
       throw new Error('The account identity is no longer available.')
     }
-    this.commitIdentitySettings = { mode, identities }
+    this.commitIdentitySettings = {
+      mode,
+      identities,
+      manageExternalApplications,
+    }
     this.saveCommitIdentitySettings()
   }
 
