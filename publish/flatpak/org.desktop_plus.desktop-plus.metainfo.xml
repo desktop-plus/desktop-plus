@@ -13,11 +13,13 @@
       This is an up-to-date fork of GitHub Desktop, with many quality of life improvements and advanced features, including:
     </p>
     <ul>
-      <li>Multi-account support (e.g. two GitHub accounts at once).</li>
-      <li>Rich integration with GitHub, Bitbucket, GitLab, Codeberg/Forgejo, and Gitea, including self-hosted instances. Basic git functionality in other platforms.</li>
-      <li>Search for commits by title, message, tag, or hash.</li>
-      <li>Ability to visualize the commit graph.</li>
-      <li>Ability to create several stashes per branch.</li>
+      <li>Rich integration with Bitbucket, GitLab, Codeberg/Forgejo, and Gitea, including self-hosted instances. Basic git functionality in other platforms.</li>
+      <li>Search for commits by title, message, tag, hash, or author.</li>
+      <li>Keep several stashes per branch.</li>
+      <li>Visualize the commit graph.</li>
+      <li>Folder tree view for changed files.</li>
+      <li>Organize repositories with custom groups, pinning, snoozing, and custom icons.</li>
+      <li>Save time by pulling all repositories at once.</li>
       <li>Many small improvements to speed up your workflow, like unpushed branch indicators, and recognizable icons and colors across the UI.</li>
     </ul>
     <p>For a full list of added features and improvements, see: https://desktop-plus.org/#feature-list</p>
