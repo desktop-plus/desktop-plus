@@ -317,6 +317,13 @@ export class CloneRepository extends React.Component<
   }
 
   public componentDidUpdate(prevProps: ICloneRepositoryProps) {
+    if (
+      prevProps.accounts !== this.props.accounts ||
+      prevProps.selectedTab !== this.props.selectedTab
+    ) {
+      this.ensureSelectedTabIsVisible()
+    }
+
     if (prevProps.selectedTab !== this.props.selectedTab) {
       this.validatePath()
     }
@@ -344,6 +351,7 @@ export class CloneRepository extends React.Component<
 
   public componentDidMount() {
     this.mounted = true
+    this.ensureSelectedTabIsVisible()
     const initialURL = this.props.initialURL
     if (initialURL) {
       this.updateUrl(initialURL)
@@ -394,9 +402,7 @@ export class CloneRepository extends React.Component<
     const filteredTabs = this.getFilteredTabs()
     const selectedTabBarIndex = filteredTabs.indexOf(this.props.selectedTab)
     if (selectedTabBarIndex === -1) {
-      // The selected provider tab has no accounts (e.g. they were signed out).
-      // Emulate clicking on the first tab, which is always available.
-      this.onTabClicked(0)
+      return null
     }
     return (
       <Dialog
@@ -429,14 +435,17 @@ export class CloneRepository extends React.Component<
     )
   }
 
-  /**
-   * The tabs shown in the tab bar: the GitHub and URL tabs, and the tab of
-   * every other provider with a signed-in account.
-   */
+  private ensureSelectedTabIsVisible() {
+    const tabs = this.getFilteredTabs()
+    if (!tabs.includes(this.props.selectedTab)) {
+      this.props.onTabSelected(tabs[0])
+    }
+  }
+
+  /** Show providers with a signed-in account and always include the URL tab. */
   private getFilteredTabs() {
     return ALL_CLONE_REPO_TABS.filter(
       tab =>
-        tab === CloneRepositoryTab.GitHub ||
         tab === CloneRepositoryTab.Generic ||
         this.getAccountsForTab(tab, this.props.accounts).length > 0
     )
@@ -558,7 +567,7 @@ export class CloneRepository extends React.Component<
         const selectedAccount = this.getAccountForTab(tab)
 
         if (selectedAccount === null) {
-          return <DialogContent>{this.renderSignIn(tab)}</DialogContent>
+          return <DialogContent>{this.renderSignIn()}</DialogContent>
         }
 
         const accountState = this.props.apiRepositories.get(selectedAccount)
@@ -834,24 +843,8 @@ export class CloneRepository extends React.Component<
     }
   }
 
-  private renderSignIn(tab: CloneRepositoryTab) {
+  private renderSignIn() {
     const signInTitle = __DARWIN__ ? 'Sign In' : 'Sign in'
-    if (tab === CloneRepositoryTab.Generic) {
-      return null
-    }
-    if (tab !== CloneRepositoryTab.GitHub) {
-      return (
-        <CallToAction
-          actionTitle={signInTitle}
-          onAction={this.getSignInAction(tab)}
-        >
-          <div>
-            Sign in to your {this.getTabName(tab)} account to access your
-            repositories.
-          </div>
-        </CallToAction>
-      )
-    }
     return (
       <>
         <CallToAction actionTitle={signInTitle} onAction={this.signInDotCom}>
@@ -879,23 +872,6 @@ export class CloneRepository extends React.Component<
       this.onGitHubAccountChanged(result.account)
     } else {
       this.props.dispatcher.changeCloneRepositoriesAccount(result.account)
-    }
-  }
-
-  private getSignInAction(
-    tab: Exclude<NonGenericCloneRepositoryTab, CloneRepositoryTab.GitHub>
-  ) {
-    const { dispatcher } = this.props
-    if (tab === CloneRepositoryTab.Bitbucket) {
-      return () => dispatcher.showBitbucketSignInDialog()
-    } else if (tab === CloneRepositoryTab.GitLab) {
-      return () => dispatcher.showGitLabSignInDialog()
-    } else if (tab === CloneRepositoryTab.Forgejo) {
-      return () => dispatcher.showCodebergSignInDialog()
-    } else if (tab === CloneRepositoryTab.Gitea) {
-      return () => dispatcher.showGiteaSignInDialog()
-    } else {
-      return assertNever(tab, `Unknown sign in tab: ${tab}`)
     }
   }
 

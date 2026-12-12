@@ -337,17 +337,14 @@ describe('Clone Repository across accounts', () => {
     assert.strictEqual(selectedLogin(view.container), '@alice')
   })
 
-  it('offers to sign in when no account is signed in', async t => {
-    const { view } = await renderClone(t, {
+  it('shows only the selected URL tab when signed out', async t => {
+    await renderClone(t, {
       accounts: [],
       apiRepositories: new Map(),
     })
-    assert.strictEqual(view.container.querySelector('.account-picker'), null)
-    screen.getByRole('button', { name: /^Sign in$/i, hidden: true })
-    screen.getByRole('button', {
-      name: /Sign in to GitHub Enterprise/i,
-      hidden: true,
-    })
+    const tab = screen.getByRole('tab', { hidden: true })
+    assert.strictEqual(tab.textContent, 'URL')
+    assert.strictEqual(tab.getAttribute('aria-selected'), 'true')
   })
 
   it('hides the account picker and clones with the sole account', async t => {
