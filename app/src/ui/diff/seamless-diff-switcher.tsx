@@ -113,14 +113,6 @@ interface ISeamlessDiffSwitcherProps {
   /** Whether we should show a confirmation dialog when the user discards changes */
   readonly askForConfirmationOnDiscardChanges?: boolean
 
-  /**
-   * Called when the user requests to open a binary file in an the
-   * system-assigned application for said file type.
-   */
-  // Used in getDerivedStateFromProps, no-unused-prop-types doesn't know that
-  // eslint-disable-next-line react/no-unused-prop-types
-  readonly onOpenBinaryFile: (fullPath: string) => void
-
   /** Called when the user requests to open a submodule. */
   // Used in getDerivedStateFromProps, no-unused-prop-types doesn't know that
   // eslint-disable-next-line react/no-unused-prop-types
@@ -428,7 +420,6 @@ export class SeamlessDiffSwitcher extends React.Component<
       onIncludeChanged,
       onDiscardChanges,
       file,
-      onOpenBinaryFile,
       onOpenSubmodule,
       onChangeImageDiffType,
       onHideWhitespaceInDiffChanged,
@@ -454,6 +445,7 @@ export class SeamlessDiffSwitcher extends React.Component<
             imageDiffType={imageDiffType}
             file={file}
             diff={diff}
+            isLoadingDiff={isLoadingDiff}
             fileContents={fileContents}
             readOnly={readOnly}
             hideWhitespaceInDiff={hideWhitespaceInDiff}
@@ -468,7 +460,6 @@ export class SeamlessDiffSwitcher extends React.Component<
             showDiffCheckMarks={showDiffCheckMarks}
             onIncludeChanged={isLoadingDiff ? noop : onIncludeChanged}
             onDiscardChanges={isLoadingDiff ? noop : onDiscardChanges}
-            onOpenBinaryFile={isLoadingDiff ? noop : onOpenBinaryFile}
             onOpenSubmodule={isLoadingDiff ? noop : onOpenSubmodule}
             onChangeImageDiffType={isLoadingDiff ? noop : onChangeImageDiffType}
             onHideWhitespaceInDiffChanged={

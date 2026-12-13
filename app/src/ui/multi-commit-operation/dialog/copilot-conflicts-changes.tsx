@@ -282,10 +282,6 @@ export class CopilotConflictsChanges extends React.Component<
     this.props.dispatcher.incrementMetric('diffOptionsViewedCount')
   }
 
-  private onOpenBinaryFile = (fullPath: string) => {
-    openFile(fullPath, this.props.dispatcher)
-  }
-
   private onChangeImageDiffType = (imageDiffType: ImageDiffType) => {
     this.setState({ imageDiffType })
   }
@@ -475,7 +471,6 @@ export class CopilotConflictsChanges extends React.Component<
                 showDiffMinimap={showDiffMinimap}
                 wrapDiffLines={this.props.wrapDiffLines}
                 showDiffCheckMarks={false}
-                onOpenBinaryFile={this.onOpenBinaryFile}
                 onChangeImageDiffType={this.onChangeImageDiffType}
                 onHideWhitespaceInDiffChanged={
                   this.onHideWhitespaceInDiffChanged

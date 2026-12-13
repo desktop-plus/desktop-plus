@@ -29,7 +29,6 @@ import { StashDiffViewer } from './stashing'
 import { StashedChangesLoadStates } from '../models/stash-entry'
 import { TutorialPanel, TutorialWelcome, TutorialDone } from './tutorial'
 import { TutorialStep, isValidTutorialStep } from '../models/tutorial-step'
-import { openFile } from './lib/open-file'
 import { AheadBehindStore } from '../lib/stores/ahead-behind-store'
 import { dragAndDropManager } from '../lib/drag-and-drop-manager'
 import { DragType } from '../models/drag-drop'
@@ -644,7 +643,6 @@ export class RepositoryView extends React.Component<
           showDiffMinimap={this.props.showDiffMinimap}
           wrapDiffLines={this.props.wrapDiffLines}
           fileTreeView={this.props.fileTreeView}
-          onOpenBinaryFile={this.onOpenBinaryFile}
           onOpenSubmodule={this.onOpenSubmodule}
           onChangeImageDiffType={this.onChangeImageDiffType}
           onHideWhitespaceInDiffChanged={this.onHideWhitespaceInDiffChanged}
@@ -703,7 +701,6 @@ export class RepositoryView extends React.Component<
         wrapDiffLines={this.props.wrapDiffLines}
         fileTreeView={this.props.historyFileTreeView}
         showViewModeSwitches={this.props.showViewModeSwitches}
-        onOpenBinaryFile={this.onOpenBinaryFile}
         onOpenSubmodule={this.onOpenSubmodule}
         onChangeImageDiffType={this.onChangeImageDiffType}
         onDiffOptionsOpened={this.onDiffOptionsOpened}
@@ -806,7 +803,6 @@ export class RepositoryView extends React.Component<
           showDiffMinimap={this.props.showDiffMinimap}
           wrapDiffLines={this.props.wrapDiffLines}
           showDiffCheckMarks={this.props.showDiffCheckMarks}
-          onOpenBinaryFile={this.onOpenBinaryFile}
           onOpenSubmodule={this.onOpenSubmodule}
           onChangeImageDiffType={this.onChangeImageDiffType}
           askForConfirmationOnDiscardChanges={
@@ -816,10 +812,6 @@ export class RepositoryView extends React.Component<
         />
       )
     }
-  }
-
-  private onOpenBinaryFile = (fullPath: string) => {
-    openFile(fullPath, this.props.dispatcher)
   }
 
   private onOpenSubmodule = (fullPath: string) => {

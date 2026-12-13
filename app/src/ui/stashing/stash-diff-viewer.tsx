@@ -44,12 +44,6 @@ interface IStashDiffViewerProps {
   readonly fileTreeView: boolean
 
   /**
-   * Called when the user requests to open a binary file in an the
-   * system-assigned application for said file type.
-   */
-  readonly onOpenBinaryFile: (fullPath: string) => void
-
-  /**
    * Called when the user is viewing an image diff and requests
    * to change the diff presentation mode.
    */
@@ -122,7 +116,6 @@ export class StashDiffViewer extends React.PureComponent<IStashDiffViewerProps> 
       dispatcher,
       imageDiffType,
       fileListWidth,
-      onOpenBinaryFile,
       onChangeImageDiffType,
       onOpenSubmodule,
     } = this.props
@@ -141,7 +134,6 @@ export class StashDiffViewer extends React.PureComponent<IStashDiffViewerProps> 
           showSideBySideDiff={this.props.showSideBySideDiff}
           showDiffMinimap={this.props.showDiffMinimap}
           wrapDiffLines={this.props.wrapDiffLines}
-          onOpenBinaryFile={onOpenBinaryFile}
           onChangeImageDiffType={onChangeImageDiffType}
           onHideWhitespaceInDiffChanged={
             this.props.onHideWhitespaceInDiffChanged

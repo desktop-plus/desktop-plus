@@ -471,7 +471,7 @@ import { WorkflowPreferences } from '../../models/workflow-preferences'
 import { RepositoryIndicatorUpdater } from './helpers/repository-indicator-updater'
 import { isAttributableEmailFor } from '../email'
 import { TrashNameLabel } from '../../ui/lib/context-menu'
-import { isSafeFileExtension } from '../../ui/lib/context-menu'
+import { getDefaultFileAction } from '../../ui/lib/default-file-action'
 import { GitError as DugiteError } from 'dugite'
 import {
   ErrorWithMetadata,
@@ -1346,6 +1346,13 @@ export class AppStore extends TypedBaseStore<IAppState> {
         accounts.some(account => this.accountsStore.isRefreshable(account))
       )
       this.assistedCommits.context.abortUnauthorized()
+      void this.assistedCommits.context
+        .refreshAvailability(
+          this.getRepositoriesForAssistedCommitAvailability()
+        )
+        .catch(error => {
+          log.warn('Failed to refresh assisted commit availability', error)
+        })
       this.syncCopilotModelsFromCache()
       this.syncCopilotQuotaSnapshotsFromCache()
       this.updateCopilotModelsForCurrentAccount()
@@ -6714,6 +6721,12 @@ export class AppStore extends TypedBaseStore<IAppState> {
       return
     }
 
+    void this.assistedCommits.context
+      .refreshAvailability([repository])
+      .catch(error => {
+        log.warn('Failed to refresh assisted commit availability', error)
+      })
+
     if (this.repositoryStateCache.has(repository)) {
       this.repositoryStateCache.updateBranchesState(repository, () => ({
         openPullRequests: [],
@@ -6722,6 +6735,19 @@ export class AppStore extends TypedBaseStore<IAppState> {
       }))
       this.clearBranchProtectionState(repository)
     }
+  }
+
+  private getRepositoriesForAssistedCommitAvailability(): ReadonlyArray<Repository> {
+    const repositories = this.repositories.filter(
+      (r): r is Repository => r instanceof Repository
+    )
+    if (
+      this.selectedRepository instanceof Repository &&
+      !repositories.includes(this.selectedRepository)
+    ) {
+      repositories.push(this.selectedRepository)
+    }
+    return repositories
   }
 
   /**
@@ -10734,13 +10760,8 @@ export class AppStore extends TypedBaseStore<IAppState> {
       return
     }
 
-    // The default action for restricted file types is to execute them
-    if (!isSafeFileExtension(Path.extname(fullPath))) {
-      this.emitError(
-        new Error(
-          `Desktop Plus will not open ${fullPath} in the system default program because doing so could execute it.`
-        )
-      )
+    if (getDefaultFileAction(fullPath) === 'reveal') {
+      shell.showItemInFolder(fullPath)
       return
     }
 

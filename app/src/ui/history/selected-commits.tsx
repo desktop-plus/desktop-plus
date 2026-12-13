@@ -12,7 +12,6 @@ import { revealInFileManager } from '../../lib/app-shell'
 
 import { openFile } from '../lib/open-file'
 import {
-  isSafeFileExtension,
   CopyFilePathLabel,
   DefaultEditorLabel,
   RevealInFileManagerLabel,
@@ -21,6 +20,7 @@ import {
   CopySelectedPathsLabel,
   CopySelectedRelativePathsLabel,
 } from '../lib/context-menu'
+import { getDefaultFileAction } from '../lib/default-file-action'
 import { ThrottledScheduler } from '../lib/throttled-scheduler'
 
 import { Dispatcher } from '../dispatcher'
@@ -88,12 +88,6 @@ interface ISelectedCommitsProps {
 
   /** Whether the list/tree view mode switch is shown in the file list header */
   readonly showViewModeSwitches: boolean
-
-  /**
-   * Called when the user requests to open a binary file in an the
-   * system-assigned application for said file type.
-   */
-  readonly onOpenBinaryFile: (fullPath: string) => void
 
   /** Called when the user requests to open a submodule. */
   readonly onOpenSubmodule: (fullPath: string) => void
@@ -250,7 +244,6 @@ export class SelectedCommits extends DiffPresentationStateComponent<
           onWholeFileExpansionAvailabilityChanged={
             this.onWholeFileExpansionAvailabilityChanged
           }
-          onOpenBinaryFile={this.props.onOpenBinaryFile}
           onChangeImageDiffType={this.props.onChangeImageDiffType}
           onHideWhitespaceInDiffChanged={this.onHideWhitespaceInDiffChanged}
           onOpenSubmodule={this.props.onOpenSubmodule}
@@ -503,9 +496,7 @@ export class SelectedCommits extends DiffPresentationStateComponent<
       return
     }
 
-    const extension = Path.extname(file.path)
-
-    const isSafeExtension = isSafeFileExtension(extension)
+    const canOpenWithDefaultProgram = getDefaultFileAction(fullPath) === 'open'
     const openInExternalEditor = externalEditorLabel
       ? `Open in ${externalEditorLabel}`
       : DefaultEditorLabel
@@ -564,7 +555,7 @@ export class SelectedCommits extends DiffPresentationStateComponent<
       {
         label: OpenWithDefaultProgramLabel,
         action: () => this.onOpenItem(file.path),
-        enabled: isSafeExtension && fileExistsOnDisk,
+        enabled: canOpenWithDefaultProgram && fileExistsOnDisk,
       },
       { type: 'separator' },
       ...copyPathItems,
