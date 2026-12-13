@@ -225,8 +225,7 @@ async function packageApp() {
     dir: outRoot,
     overwrite: true,
     tmpdir: false,
-    // Windows' git has no symlinks to preserve.
-    derefSymlinks: process.platform === 'win32',
+    derefSymlinks: false,
     prune: false, // We'll prune them ourselves below.
     // @electron/get re-downloads SHASUMS256.txt on every run, even when the
     // Electron zip is already in its cache, so validating it would defeat the

@@ -197,3 +197,8 @@ export const supportsRetrieveActionWorkflowByCheckSuiteId = endpointSatisfies({
 export const supportsAliveSessions = endpointSatisfies({ dotcom: true })
 
 export const supportsRepoRules = endpointSatisfies({ dotcom: true })
+
+export const supportsShortLivedTokens = endpointSatisfies({
+  dotcom: true,
+  es: '>= 3.23.0',
+})
