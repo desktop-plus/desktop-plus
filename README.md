@@ -192,6 +192,45 @@ You can also build from source by installing `desktop-plus` or `desktop-plus-git
 </details>
 
 
+### NixOS (Nix)
+
+<details>
+<summary>Click to expand</summary>
+
+#### Option 1: Installing the unofficial Nix flake
+
+Add the following to your `flake.nix` inputs:
+
+```nix
+inputs = {
+  # Your existing inputs...
+
+  desktop-plus.url = "github:clinasama/desktop-plus-flake";
+};
+```
+
+Then, add `desktop-plus` to your `environment.systemPackages` or `home.packages`:
+
+```nix
+{
+  environment.systemPackages = [
+    # Your existing packages...
+    inputs.desktop-plus.packages.${pkgs.system}.default
+  ];
+}
+```
+
+> **Note:** The Nix flake is unofficial and maintained by the community. Use at your own risk.
+
+
+#### Option 2: Installing the flatpak
+
+First, [set up Flatpak and the Flathub repository](https://flathub.org/en/setup/NixOS) if you haven't already. Then, follow the [Flatpak instructions below](#flatpak-any-distro).
+
+---
+
+</details>
+
 ### Flatpak (any distro)
 
 <details>
