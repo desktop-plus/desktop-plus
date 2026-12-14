@@ -215,7 +215,7 @@ Then, add `desktop-plus` to your `environment.systemPackages` or `home.packages`
 {
   environment.systemPackages = [
     # Your existing packages...
-    inputs.desktop-plus.packages.${pkgs.system}.default
+    inputs.desktop-plus.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 }
 ```
