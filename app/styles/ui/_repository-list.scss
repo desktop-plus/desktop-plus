@@ -49,8 +49,7 @@
 
     .icon-for-repository {
       // Some room between the icon and repository name
-      margin-left: var(--spacing-third);
-      margin-right: var(--spacing-half);
+      margin: 0 var(--spacing-half);
 
       // Always let the octicon dictate the amount of space it needs
       flex-shrink: 0;
@@ -173,11 +172,10 @@
       }
 
       .octicon {
-        width: 12px;
-        height: 12px;
-        margin-right: 1px;
+        width: 14px;
+        height: 14px;
         flex-shrink: 0;
-        color: var(--text-secondary-color-muted);
+        color: var(--text-secondary-color);
       }
     }
 
