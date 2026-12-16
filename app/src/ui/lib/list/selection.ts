@@ -24,6 +24,32 @@ export function isDownKeyEvent(event: React.KeyboardEvent<any>): boolean {
   )
 }
 
+export function hasModifierKey(event: React.KeyboardEvent): boolean {
+  return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+}
+
+/** Resolve a list navigation key, optionally including horizontal arrows. */
+export function getRowNavigationDirection(
+  event: React.KeyboardEvent,
+  allowHorizontal: boolean
+): SelectionDirection | null {
+  if (isUpKeyEvent(event)) {
+    return 'up'
+  }
+  if (isDownKeyEvent(event)) {
+    return 'down'
+  }
+  if (allowHorizontal && !hasModifierKey(event)) {
+    if (event.key === 'ArrowLeft') {
+      return 'up'
+    }
+    if (event.key === 'ArrowRight') {
+      return 'down'
+    }
+  }
+  return null
+}
+
 interface ISelectRowAction {
   /**
    * The vertical direction use when searching for a selectable row.

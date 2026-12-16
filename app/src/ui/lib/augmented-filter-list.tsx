@@ -3,10 +3,15 @@ import classnames from 'classnames'
 
 import { SectionList, ClickSource } from '../lib/list/section-list'
 import {
+  findLastSelectableRow,
   findNextSelectableRow,
   SelectionDirection,
 } from '../lib/list/section-list-selection'
-import { isUpKeyEvent, isDownKeyEvent } from '../lib/list/selection'
+import {
+  getRowNavigationDirection,
+  isUpKeyEvent,
+  isDownKeyEvent,
+} from '../lib/list/selection'
 import { TextBox } from '../lib/text-box'
 import { Row } from '../lib/row'
 
@@ -62,11 +67,17 @@ interface IAugmentedSectionFilterListProps<T extends IFilterListItem> {
   /** The selected item. */
   readonly selectedItems: ReadonlyArray<T>
 
+  /** Whether a collapsed group is hiding a selected item. */
+  readonly hasHiddenSelection?: boolean
+
   /** Called to render each visible item. */
   readonly renderItem: (item: T, matches: IMatches) => JSX.Element | null
 
   /** Called to render header for the group with the given identifier. */
   readonly renderGroupHeader?: (identifier: string) => JSX.Element | null
+
+  /** Include group headers in arrow navigation without selecting them. */
+  readonly navigateHeaders?: boolean
 
   /** Called to render content before/above the filter and list. */
   readonly renderPreList?: () => JSX.Element | null
@@ -161,7 +172,7 @@ interface IAugmentedSectionFilterListProps<T extends IFilterListItem> {
    * See https://github.com/desktop/desktop/issues/4317 for refactoring work to
    * make this more composable which should make this unnecessary.
    */
-  readonly filterTextBox?: TextBox
+  readonly getFilterTextBox?: () => TextBox | null
 
   /**
    * Callback to fire when the items in the filter list are updated
@@ -247,14 +258,10 @@ export class AugmentedSectionFilterList<
   IAugmentedSectionFilterListState<T>
 > {
   private list: SectionList | null = null
-  private filterTextBox: TextBox | null = null
+  private internalFilterTextBox: TextBox | null = null
 
   public constructor(props: IAugmentedSectionFilterListProps<T>) {
     super(props)
-
-    if (props.filterTextBox !== undefined) {
-      this.filterTextBox = props.filterTextBox
-    }
 
     this.state = createStateUpdate(props, null)
   }
@@ -269,6 +276,12 @@ export class AugmentedSectionFilterList<
     prevProps: IAugmentedSectionFilterListProps<T>,
     prevState: IAugmentedSectionFilterListState<T>
   ) {
+    // Tree navigation reports explicit selections in onRowSelectionChanged.
+    // Only rebuilding the rows can also cause a filter-driven change.
+    if (this.navigateHeaders && prevState.rows === this.state.rows) {
+      return
+    }
+
     if (this.props.onSelectionChanged) {
       const oldSelectedItemIds = prevState.selectedRows
         .map(row => getItemIdFromRowIndex(prevState.rows, row))
@@ -326,10 +339,14 @@ export class AugmentedSectionFilterList<
     return xor(oldIds, newIds).length === 0
   }
 
+  private get filterTextBox() {
+    return this.props.getFilterTextBox === undefined
+      ? this.internalFilterTextBox
+      : this.props.getFilterTextBox()
+  }
+
   public componentDidMount() {
-    if (this.filterTextBox !== null) {
-      this.filterTextBox.selectAll()
-    }
+    this.filterTextBox?.selectAll()
   }
 
   public renderTextBox() {
@@ -383,7 +400,9 @@ export class AugmentedSectionFilterList<
 
     return (
       <Row className="filter-field-row">
-        {this.props.filterTextBox === undefined ? this.renderTextBox() : null}
+        {this.props.getFilterTextBox === undefined
+          ? this.renderTextBox()
+          : null}
         {this.props.renderPostFilter ? this.props.renderPostFilter() : null}
       </Row>
     )
@@ -461,6 +480,11 @@ export class AugmentedSectionFilterList<
       return this.props.renderNoItems()
     } else {
       const firstSelectedRow = this.state.selectedRows.at(-1)
+      const selectedRows =
+        firstSelectedRow &&
+        rowIndexPathEquals(firstSelectedRow, InvalidRowIndexPath)
+          ? []
+          : this.state.selectedRows
 
       return (
         <SectionList
@@ -471,12 +495,8 @@ export class AugmentedSectionFilterList<
           sectionHasHeader={this.sectionHasHeader}
           getRowAriaLabel={this.getRowAriaLabel}
           rowHeight={this.props.rowHeight}
-          selectedRows={
-            firstSelectedRow &&
-            rowIndexPathEquals(firstSelectedRow, InvalidRowIndexPath)
-              ? []
-              : this.state.selectedRows
-          }
+          selectedRows={selectedRows}
+          hasHiddenSelection={this.props.hasHiddenSelection}
           onSelectionChanged={this.onRowSelectionChanged}
           onRowClick={this.onRowClick}
           onRowDoubleClick={this.onRowDoubleClick}
@@ -485,6 +505,7 @@ export class AugmentedSectionFilterList<
           onRowKeyboardFocus={this.onRowKeyboardFocus}
           onRowBlur={this.onRowBlur}
           canSelectRow={this.canSelectRow}
+          navigateHeaders={this.navigateHeaders}
           invalidationProps={{
             ...this.props,
             ...this.props.invalidationProps,
@@ -544,7 +565,7 @@ export class AugmentedSectionFilterList<
   }
 
   private onTextBoxRef = (component: TextBox | null) => {
-    this.filterTextBox = component
+    this.internalFilterTextBox = component
   }
 
   private onListRef = (instance: SectionList | null) => {
@@ -572,15 +593,17 @@ export class AugmentedSectionFilterList<
     rows: ReadonlyArray<RowIndexPath>,
     source: SelectionSource
   ) => {
-    this.setState({ selectedRows: rows })
-
-    if (this.props.onSelectionChanged) {
-      const items = rows
-        .map(index => this.state.rows[index.section][index.row])
-        .filter(r => r.kind === 'item')
-        .map(r => r.item)
-      this.props.onSelectionChanged(items, source)
+    const selectedRows = new Array<RowIndexPath>()
+    const items = new Array<T>()
+    for (const index of rows) {
+      const item = getItemFromRowIndex(this.state.rows, index)
+      if (item !== null) {
+        selectedRows.push(index)
+        items.push(item)
+      }
     }
+    this.setState({ selectedRows })
+    this.props.onSelectionChanged?.(items, source)
   }
 
   private canSelectRow = (index: RowIndexPath) => {
@@ -591,6 +614,13 @@ export class AugmentedSectionFilterList<
     const row = this.state.rows[index.section][index.row]
     return row.kind === 'item'
   }
+
+  private get navigateHeaders() {
+    return this.props.navigateHeaders === true && !this.props.disabled
+  }
+
+  private canFocusRow = (index: RowIndexPath) =>
+    this.navigateHeaders || this.canSelectRow(index)
 
   private onRowClick = (index: RowIndexPath, source: ClickSource) => {
     if (this.props.onItemClick) {
@@ -684,46 +714,24 @@ export class AugmentedSectionFilterList<
 
     const rowCount = this.state.rows.map(r => r.length)
 
-    const firstSelectableRow = findNextSelectableRow(
-      rowCount,
-      { direction: 'down', row: InvalidRowIndexPath },
-      this.canSelectRow
-    )
-    const lastSelectableRow = findNextSelectableRow(
-      rowCount,
-      {
-        direction: 'up',
-        row: {
-          section: 0,
-          row: 0,
-        },
-      },
-      this.canSelectRow
-    )
-
-    let shouldFocus = false
-
-    if (
-      isUpKeyEvent(event) &&
-      firstSelectableRow &&
-      rowIndexPathEquals(indexPath, firstSelectableRow)
-    ) {
-      shouldFocus = true
-    } else if (
-      isDownKeyEvent(event) &&
-      lastSelectableRow &&
-      rowIndexPathEquals(indexPath, lastSelectableRow)
-    ) {
-      shouldFocus = true
+    const direction = getRowNavigationDirection(event, this.navigateHeaders)
+    if (direction === null) {
+      return
     }
 
-    if (shouldFocus) {
-      const textBox = this.filterTextBox
-
-      if (textBox) {
-        event.preventDefault()
-        textBox.focus()
-      }
+    const boundary = findLastSelectableRow(
+      direction,
+      rowCount,
+      this.canFocusRow
+    )
+    const textBox = this.filterTextBox
+    if (
+      textBox !== null &&
+      boundary !== null &&
+      rowIndexPathEquals(indexPath, boundary)
+    ) {
+      event.preventDefault()
+      textBox.focus()
     }
   }
 
@@ -747,22 +755,17 @@ export class AugmentedSectionFilterList<
 
     if (isDownKeyEvent(event) || isUpKeyEvent(event)) {
       if (rowCount.length > 0) {
-        const direction = isDownKeyEvent(event) ? 'down' : 'up'
-        const selectedRow = findNextSelectableRow(
+        const row = findLastSelectableRow(
+          isDownKeyEvent(event) ? 'up' : 'down',
           rowCount,
-          {
-            direction,
-            row:
-              direction === 'down'
-                ? InvalidRowIndexPath
-                : { section: 0, row: 0 },
-          },
-          this.canSelectRow
+          this.canFocusRow
         )
-        if (selectedRow != null) {
-          this.setState({ selectedRows: [selectedRow] }, () => {
-            list.focus()
-          })
+        if (row !== null) {
+          if (this.navigateHeaders) {
+            list.navigateToRow(row, { kind: 'keyboard', event })
+          } else {
+            this.setState({ selectedRows: [row] }, () => list.focus())
+          }
         }
       }
 
@@ -870,7 +873,7 @@ function createStateUpdate<T extends IFilterListItem>(
     section++
   }
 
-  if (selectedRows.length === 0 && filter.length) {
+  if (selectedRows.length === 0 && filter.length && !props.hasHiddenSelection) {
     // If the selected item isn't in the list (e.g., filtered out), then
     // select the first visible item.
     selectedRows.push(getFirstVisibleRow(rows))

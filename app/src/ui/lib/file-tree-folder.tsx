@@ -10,6 +10,7 @@ import { Repository } from '../../models/repository'
 import { Dispatcher } from '../dispatcher'
 import { IMenuItem } from '../../lib/menu-item'
 import { revealInFileManager } from '../../lib/app-shell'
+import { hasModifierKey } from './list/selection'
 import {
   CopyFolderPathLabel,
   CopyRelativeFolderPathLabel,
@@ -89,6 +90,8 @@ interface IFileTreeFolderProps {
   /** Number of changed files in the folder, including nested ones */
   readonly fileCount: number
   readonly onToggleCollapsed: (path: string) => void
+  /** Enable Left and Right on the folder's keyboard-focusable controls. */
+  readonly enableArrowDisclosure?: boolean
   readonly onContextMenu?: (
     path: string,
     event: React.MouseEvent<HTMLDivElement>
@@ -110,6 +113,38 @@ export class FileTreeFolder extends React.Component<IFileTreeFolderProps> {
     this.props.onIncludeChanged?.(this.props.path, event.currentTarget.checked)
   }
 
+  private onRowKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented || hasModifierKey(event)) {
+      return
+    }
+
+    const {
+      path,
+      collapsed,
+      include,
+      disableInclude,
+      onIncludeChanged,
+      enableArrowDisclosure,
+    } = this.props
+
+    if (
+      event.key === ' ' &&
+      event.target instanceof HTMLButtonElement &&
+      include !== undefined
+    ) {
+      event.preventDefault()
+      if (!disableInclude && !event.repeat) {
+        onIncludeChanged?.(path, include === CheckboxValue.Off)
+      }
+    } else if (
+      enableArrowDisclosure &&
+      event.key === (collapsed ? 'ArrowRight' : 'ArrowLeft')
+    ) {
+      event.preventDefault()
+      this.onToggle()
+    }
+  }
+
   private onContextMenu = (event: React.MouseEvent<HTMLDivElement>) => {
     this.props.onContextMenu?.(this.props.path, event)
   }
@@ -120,11 +155,17 @@ export class FileTreeFolder extends React.Component<IFileTreeFolderProps> {
     const prefixEnd = name.lastIndexOf('/') + 1
 
     return (
-      <div className="file file-tree-folder" onContextMenu={this.onContextMenu}>
+      // The wrapper handles keyboard events from its native button and checkbox.
+      // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+      <div
+        className="file file-tree-folder"
+        onContextMenu={this.onContextMenu}
+        onKeyDown={this.onRowKeyDown}
+      >
         <FileTreeGuides depth={depth} />
         {include !== undefined && (
           <Checkbox
-            tabIndex={-1}
+            ariaLabel={`Include changes in ${path}`}
             value={include}
             onChange={this.onIncludeChanged}
             disabled={disableInclude}
@@ -132,6 +173,7 @@ export class FileTreeFolder extends React.Component<IFileTreeFolderProps> {
         )}
         <button
           className="file-tree-toggle"
+          data-list-header-focus={true}
           aria-expanded={!collapsed}
           aria-label={`${path} folder, ${fileCount} changed`}
           onClick={this.onToggle}

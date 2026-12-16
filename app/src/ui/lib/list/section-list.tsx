@@ -13,7 +13,7 @@ import {
   ISelectAllSource,
   findLastSelectableRow,
 } from './section-list-selection'
-import { isUpKeyEvent, isDownKeyEvent } from './selection'
+import { getRowNavigationDirection, hasModifierKey } from './selection'
 import { createUniqueId, releaseUniqueId } from '../../lib/id-pool'
 import {
   InsertionFeedbackType,
@@ -309,6 +309,9 @@ interface ISectionListProps {
    */
   readonly canSelectRow?: (row: RowIndexPath) => boolean
 
+  /** Navigate headers via [data-list-header-focus] and allow horizontal arrows. */
+  readonly navigateHeaders?: boolean
+
   /**
    * Whether there's a selected item which isn't currently among the rows, for
    * example because the group containing it is collapsed. The list won't move
@@ -592,7 +595,7 @@ export class SectionList extends React.Component<
   }
 
   private onKeyDown = (event: React.KeyboardEvent<any>) => {
-    if (this.props.onRowKeyDown) {
+    if (this.props.onRowKeyDown && this.navigationRow === undefined) {
       for (const row of this.props.selectedRows) {
         this.props.onRowKeyDown(row, event)
       }
@@ -620,6 +623,11 @@ export class SectionList extends React.Component<
       this.props.selectionMode !== undefined &&
       this.props.selectionMode !== 'single'
 
+    const navigationDirection = getRowNavigationDirection(
+      event,
+      this.props.navigateHeaders === true
+    )
+
     if (isHomeKey || isEndKey) {
       const direction = isHomeKey ? 'up' : 'down'
       if (isRangeSelection) {
@@ -628,12 +636,11 @@ export class SectionList extends React.Component<
         this.moveSelectionToLastSelectableRow(direction, source)
       }
       event.preventDefault()
-    } else if (isUpKeyEvent(event) || isDownKeyEvent(event)) {
-      const direction = isUpKeyEvent(event) ? 'up' : 'down'
+    } else if (navigationDirection !== null) {
       if (isRangeSelection) {
-        this.addSelection(direction, source)
+        this.addSelection(navigationDirection, source)
       } else {
-        this.moveSelection(direction, source)
+        this.moveSelection(navigationDirection, source)
       }
       event.preventDefault()
     } else if (!__DARWIN__ && event.key === 'a' && event.ctrlKey) {
@@ -755,30 +762,20 @@ export class SectionList extends React.Component<
       this.props.onRowKeyDown(rowIndex, event)
     }
 
-    const hasModifier =
-      event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
-
-    // We give consumers the power to prevent the onRowClick event by subscribing
-    // to the onRowKeyDown event and calling event.preventDefault. This lets
-    // consumers add their own semantics for keyboard presses.
-    if (
-      !event.defaultPrevented &&
-      !hasModifier &&
-      (event.key === 'Enter' || event.key === ' ')
-    ) {
-      this.toggleSelection(event)
-      event.preventDefault()
-    }
+    this.handleActivation(event, rowIndex)
   }
 
   private onFocusContainerKeyDown = (event: React.KeyboardEvent<any>) => {
-    const hasModifier =
-      event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+    this.handleActivation(event, this.navigationRow)
+  }
 
+  private handleActivation(event: React.KeyboardEvent, row?: RowIndexPath) {
+    // Let header controls handle their own native Enter and Space actions.
     if (
       !event.defaultPrevented &&
-      !hasModifier &&
-      (event.key === 'Enter' || event.key === ' ')
+      !hasModifierKey(event) &&
+      (event.key === 'Enter' || event.key === ' ') &&
+      !this.isNavigableHeader(row)
     ) {
       this.toggleSelection(event)
       event.preventDefault()
@@ -793,7 +790,8 @@ export class SectionList extends React.Component<
       this.focusRow = InvalidRowIndexPath
     } else if (
       this.props.selectedRows.length === 0 &&
-      this.props.hasHiddenSelection !== true
+      this.props.hasHiddenSelection !== true &&
+      !this.isNavigableHeader(this.navigationRow)
     ) {
       const firstSelectableRowIndexPath = this.getFirstSelectableRowIndexPath()
       if (firstSelectableRowIndexPath !== null) {
@@ -867,6 +865,25 @@ export class SectionList extends React.Component<
     return this.props.canSelectRow ? this.props.canSelectRow(rowIndex) : true
   }
 
+  // Header navigation tracks focus independently of the retained file selection.
+  private get navigationRow() {
+    return this.props.navigateHeaders &&
+      isValidRow(this.focusRow, this.props.rowCount)
+      ? this.focusRow
+      : undefined
+  }
+
+  private isNavigableHeader(row: RowIndexPath | undefined) {
+    return (
+      this.props.navigateHeaders === true &&
+      row?.row === 0 &&
+      this.props.sectionHasHeader?.(row.section) === true
+    )
+  }
+
+  private canFocusRow = (row: RowIndexPath) =>
+    this.canSelectRow(row) || this.isNavigableHeader(row)
+
   private getFirstSelectableRowIndexPath(): RowIndexPath | null {
     const { rowCount } = this.props
 
@@ -929,19 +946,26 @@ export class SectionList extends React.Component<
     direction: SelectionDirection,
     source: SelectionSource
   ) {
-    const lastSelection =
-      this.props.selectedRows.length > 0
-        ? this.props.selectedRows[this.props.selectedRows.length - 1]
-        : InvalidRowIndexPath
-
-    const newRow = findNextSelectableRow(
+    const row =
+      this.navigationRow ??
+      this.props.selectedRows.at(-1) ??
+      InvalidRowIndexPath
+    const next = findNextSelectableRow(
       this.props.rowCount,
-      { direction, row: lastSelection },
-      this.canSelectRow
+      { direction, row },
+      this.canFocusRow
     )
+    if (next !== null) {
+      this.navigateToRow(next, source)
+    }
+  }
 
-    if (newRow != null) {
-      this.moveSelectionTo(newRow, source)
+  /** Enter a row from the filter or another row, keeping selection on headers. */
+  public navigateToRow(row: RowIndexPath, source: SelectionSource) {
+    if (this.isNavigableHeader(row)) {
+      this.scrollRowToVisible(row)
+    } else {
+      this.moveSelectionTo(row, source)
     }
   }
 
@@ -1043,8 +1067,18 @@ export class SectionList extends React.Component<
 
     if (moveFocus) {
       this.focusRow = indexPath
-      this.rowRefs.get(indexPath)?.focus({ preventScroll: true })
+      const element = this.rowRefs.get(indexPath)
+      if (element !== undefined) {
+        this.focusRowElement(indexPath, element)
+      }
     }
+  }
+
+  private focusRowElement(indexPath: RowIndexPath, element: HTMLDivElement) {
+    const target = this.isNavigableHeader(indexPath)
+      ? element.querySelector<HTMLElement>('[data-list-header-focus]')
+      : element
+    target?.focus({ preventScroll: true })
   }
 
   public componentDidMount() {
@@ -1188,7 +1222,7 @@ export class SectionList extends React.Component<
       } else {
         // A previously focused row is being mounted again, we'll move focus
         // back to it
-        element.focus({ preventScroll: true })
+        this.focusRowElement(rowIndex, element)
       }
     }
   }
@@ -1852,14 +1886,11 @@ export class SectionList extends React.Component<
           this.scrollRowToVisible(firstRow)
         }
       }
-    } else {
-      // TODO: decide which grid to focus
-      // if (this.grid) {
-      //   const element = ReactDOM.findDOMNode(this.grid) as HTMLDivElement
-      //   if (element) {
-      //     element.focus()
-      //   }
-      // }
+    } else if (this.props.navigateHeaders === true) {
+      const firstRow = findLastSelectableRow('up', rowCount, this.canFocusRow)
+      if (firstRow !== null) {
+        this.scrollRowToVisible(firstRow)
+      }
     }
   }
 }
