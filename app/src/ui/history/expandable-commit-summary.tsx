@@ -499,10 +499,24 @@ export class ExpandableCommitSummary extends React.Component<
       'empty-summary': hasEmptySummary,
     })
 
-    return (
+    const title = (
       <div className={summaryClassNames}>
         {this.renderSummaryText()}
         {this.renderExpander()}
+      </div>
+    )
+
+    if (this.props.selectedCommits.length <= 1) {
+      return title
+    }
+
+    const linesChanged = this.renderLinesChanged(false)
+    return (
+      <div className="ecs-title-row">
+        {title}
+        {linesChanged === null ? null : (
+          <div className="ecs-meta">{linesChanged}</div>
+        )}
       </div>
     )
   }
@@ -539,14 +553,11 @@ export class ExpandableCommitSummary extends React.Component<
     )
   }
 
-  private renderLinesChanged() {
-    const { changesetData, selectedCommits, isExpanded } = this.props
+  private renderLinesChanged(isExpanded = this.props.isExpanded) {
+    const { changesetData } = this.props
     const { linesAdded, linesDeleted } = changesetData
 
-    if (
-      (linesAdded === 0 && linesDeleted === 0) ||
-      selectedCommits.length > 1
-    ) {
+    if (linesAdded === 0 && linesDeleted === 0) {
       return null
     }
 

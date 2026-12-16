@@ -47,6 +47,32 @@
     }
   }
 
+  .ecs-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-half) var(--spacing);
+    padding: var(--spacing);
+    padding-bottom: var(--spacing-half);
+
+    .ecs-title {
+      min-width: 0;
+      padding: 0;
+    }
+
+    .ecs-meta {
+      margin-left: auto;
+
+      .ecs-meta-item {
+        margin-right: 0;
+      }
+
+      .lines-added-deleted .lines-deleted {
+        padding-right: 0;
+      }
+    }
+  }
+
   .ecs-description {
     display: flex;
     position: relative;
