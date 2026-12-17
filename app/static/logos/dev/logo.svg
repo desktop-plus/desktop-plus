@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
+  <title id="title">Desktop Plus</title>
+  <defs>
+    <path id="tile" d="M400 46.5
+      C310 46.5 257 48 200 65C134 84 84 134 65 200C48 257 46.5 310 46.5 400V624
+      C46.5 714 48 767 65 824C84 890 134 940 200 959C257 976 310 977.5 400 977.5H624
+      C714 977.5 767 976 824 959C890 940 940 890 959 824C976 767 977.5 714 977.5 624V400
+      C977.5 310 976 257 959 200C940 134 890 84 824 65C767 48 714 46.5 624 46.5Z"/>
+    <!-- Adapted from Lucide's git-branch-plus (see LICENSE-lucide). -->
+    <g id="symbol" fill="none" stroke="#fff" stroke-width="65.5" stroke-linecap="round">
+      <path d="M315.5 217.25V610.25C315.5 447.46 447.46 315.5 610.25 315.5"/>
+      <circle cx="315.5" cy="708.5" r="98.25"/>
+      <circle cx="708.5" cy="315.5" r="98.25"/>
+      <path d="M610.25 708.5h196.5M708.5 610.25v196.5"/>
+    </g>
+    <linearGradient id="purple" x1="0" x2="0" y1="125" y2="880" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9e39ca"/>
+      <stop offset=".14" stop-color="#9532c1"/>
+      <stop offset="1" stop-color="#590588"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="260" y1="195" x2="760" y2="840" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f0caff"/>
+      <stop offset=".32" stop-color="#e4a6fa" stop-opacity=".85"/>
+      <stop offset=".56" stop-color="#ce8deb" stop-opacity=".32"/>
+      <stop offset=".72" stop-color="#ca86ea" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#d3a6ef" stop-opacity=".86"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" x2="0" y1="185" y2="840" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/>
+      <stop offset=".24" stop-color="#fffaff"/>
+      <stop offset=".42" stop-color="#f6edfb"/>
+      <stop offset=".64" stop-color="#ead3f3"/>
+      <stop offset=".81" stop-color="#d0b4df"/>
+      <stop offset="1" stop-color="#ad87c6"/>
+    </linearGradient>
+    <linearGradient id="glass-edge" x1="0" x2="0" y1="180" y2="840" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#cba0e1"/>
+      <stop offset=".57" stop-color="#c49bdb"/>
+      <stop offset="1" stop-color="#ddc3ec"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" x2="0" y1="180" y2="840" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" stop-opacity=".9"/>
+      <stop offset=".7" stop-color="#fff2ff" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#e9c7ff" stop-opacity=".55"/>
+    </linearGradient>
+    <filter id="tile-shadow" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="13"/>
+      <feOffset dx="-2" dy="10"/>
+    </filter>
+    <filter id="edge" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="12"/>
+      <feComponentTransfer result="soft-edge">
+        <feFuncA type="linear" slope="2.1" intercept="-1.1"/>
+      </feComponentTransfer>
+      <feComposite in="SourceAlpha" in2="soft-edge" operator="out"/>
+    </filter>
+    <filter id="symbol-shadow" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="14"/>
+      <feOffset dx="0" dy="11" result="blur"/>
+      <feFlood flood-color="#3a005a" flood-opacity=".35"/>
+      <feComposite in2="blur" operator="in"/>
+    </filter>
+    <filter id="outline" x="10%" y="10%" width="80%" height="80%" filterUnits="userSpaceOnUse">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="4.3"/>
+      <feComponentTransfer result="interior">
+        <feFuncA type="linear" slope="3.1" intercept="-2.1"/>
+      </feComponentTransfer>
+      <feComposite in="SourceAlpha" in2="interior" operator="out"/>
+    </filter>
+    <filter id="bevel" x="10%" y="10%" width="80%" height="80%" filterUnits="userSpaceOnUse">
+      <feMorphology in="SourceAlpha" operator="erode" radius="5" result="outer"/>
+      <feMorphology in="SourceAlpha" operator="erode" radius="11" result="inner"/>
+      <feComposite in="outer" in2="inner" operator="out"/>
+      <feGaussianBlur stdDeviation="2.5"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="1.25"/>
+      </feComponentTransfer>
+      <feComposite in2="SourceAlpha" operator="in"/>
+    </filter>
+    <mask id="tile-rim" mask-type="alpha">
+      <use href="#tile" filter="url(#edge)"/>
+    </mask>
+    <mask id="symbol-fill">
+      <use href="#symbol"/>
+    </mask>
+    <mask id="symbol-outline" mask-type="alpha">
+      <use href="#symbol" filter="url(#outline)"/>
+    </mask>
+    <mask id="symbol-rim" mask-type="alpha">
+      <use href="#symbol" filter="url(#bevel)"/>
+    </mask>
+  </defs>
+  <use href="#tile" opacity=".56" filter="url(#tile-shadow)"/>
+  <use href="#tile" fill="url(#purple)"/>
+  <path d="M0 0h1024v1024H0z" fill="url(#rim)" mask="url(#tile-rim)"/>
+  <use href="#symbol" filter="url(#symbol-shadow)"/>
+  <path d="M0 0h1024v1024H0z" fill="url(#glass)" mask="url(#symbol-fill)"/>
+  <path d="M0 0h1024v1024H0z" fill="url(#glass-edge)" mask="url(#symbol-outline)"/>
+  <path d="M0 0h1024v1024H0z" fill="url(#shine)" mask="url(#symbol-rim)"/>
+</svg>
