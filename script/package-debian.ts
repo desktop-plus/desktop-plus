@@ -1,16 +1,11 @@
-import { promisify } from 'util'
 import { join } from 'path'
 import { execFileSync } from 'child_process'
 import { tmpdir } from 'os'
-import { mkdtemp } from 'fs/promises'
-
-import glob = require('glob')
-const globPromise = promisify(glob)
-
-import { mkdir, rename, writeFile } from 'fs/promises'
+import { mkdir, mkdtemp, readdir, rename, writeFile } from 'fs/promises'
 
 import { getVersion } from '../app/package-info'
 import {
+  getDistArchitecture,
   getDistPath,
   getDistRoot,
   getArchitectureForFileName,
@@ -18,12 +13,10 @@ import {
 import { overrideHicolorIconName } from './linux-icon'
 
 function getArchitecture() {
-  const arch = process.env.npm_config_arch || process.arch
+  const arch = getDistArchitecture()
   switch (arch) {
     case 'arm64':
       return 'arm64'
-    case 'arm':
-      return 'armhf'
     default:
       return 'amd64'
   }
@@ -133,9 +126,9 @@ export async function packageDebian(): Promise<string> {
   } finally {
     restoreIconName()
   }
-  const installersPath = `${distRoot}/desktop-plus*.deb`
-
-  const files = await globPromise(installersPath)
+  const files = (await readdir(distRoot)).filter(
+    name => name.startsWith('desktop-plus') && name.endsWith('.deb')
+  )
 
   if (files.length !== 1) {
     return Promise.reject(
@@ -143,7 +136,7 @@ export async function packageDebian(): Promise<string> {
     )
   }
 
-  const oldPath = files[0]
+  const oldPath = join(distRoot, files[0])
 
   const newFileName = `DesktopPlus-v${getVersion()}-linux-${getArchitectureForFileName()}.deb`
   const newPath = join(distRoot, newFileName)

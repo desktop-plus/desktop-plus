@@ -1,21 +1,18 @@
-import { promisify } from 'util'
 import { join } from 'path'
 
-import glob = require('glob')
-const globPromise = promisify(glob)
-
-import { readFile, writeFile, rename } from 'fs/promises'
+import { readdir, readFile, writeFile, rename } from 'fs/promises'
 
 import { getVersion } from '../app/package-info'
 import {
   getArchitectureForFileName,
+  getDistArchitecture,
   getDistPath,
   getDistRoot,
 } from './dist-info'
 import { LINUX_ICON_NAME, overrideHicolorIconName } from './linux-icon'
 
 function getArchitecture() {
-  const arch = process.env.npm_config_arch || process.arch
+  const arch = getDistArchitecture()
   switch (arch) {
     case 'arm64':
       return 'aarch64'
@@ -170,9 +167,9 @@ export async function packageRedhat(): Promise<string> {
     Installer.prototype.createSpec = originalCreateSpec
     restoreIconName()
   }
-  const installersPath = `${distRoot}/desktop-plus*.rpm`
-
-  const files = await globPromise(installersPath)
+  const files = (await readdir(distRoot)).filter(
+    name => name.startsWith('desktop-plus') && name.endsWith('.rpm')
+  )
 
   if (files.length !== 1) {
     return Promise.reject(
@@ -180,7 +177,7 @@ export async function packageRedhat(): Promise<string> {
     )
   }
 
-  const oldPath = files[0]
+  const oldPath = join(distRoot, files[0])
 
   const newFileName = `DesktopPlus-v${getVersion()}-linux-${getArchitectureForFileName()}.rpm`
   const newPath = join(distRoot, newFileName)

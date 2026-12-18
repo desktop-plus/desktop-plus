@@ -28,7 +28,7 @@ import {
 import { fatalError } from '../lib/fatal-error'
 
 import { log as writeLog } from './log'
-import { UNSAFE_openDirectory } from './shell'
+import { openInBrowser, UNSAFE_openDirectory } from './shell'
 import { reportError } from './exception-reporting'
 import {
   enableSourceMaps,
@@ -64,6 +64,7 @@ import {
   terminateDesktopNotifications,
   associateNotificationWithWindow,
 } from './notifications'
+import { openNotificationSettings } from './notification-settings'
 import parseCommandLineArgs from 'minimist'
 import { CLIAction } from '../lib/cli-action'
 import {
@@ -872,23 +873,8 @@ app.on('ready', () => {
     reportError(error, { ...getExtraErrorContext(), ...extra }, nonFatal)
   })
 
-  ipcMain.handle('open-external', async (_, path: string) => {
-    const pathLowerCase = path.toLowerCase()
-    if (
-      pathLowerCase.startsWith('http://') ||
-      pathLowerCase.startsWith('https://')
-    ) {
-      log.info(`opening in browser: ${path}`)
-    }
-
-    try {
-      await shell.openExternal(path)
-      return true
-    } catch (e) {
-      log.error(`Call to openExternal failed: '${e}'`)
-      return false
-    }
-  })
+  ipcMain.handle('open-in-browser', (_, url) => openInBrowser(url))
+  ipcMain.handle('open-notification-settings', () => openNotificationSettings())
 
   /**
    * An event sent by the renderer asking for the app's architecture

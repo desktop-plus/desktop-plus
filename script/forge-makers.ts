@@ -1,46 +1,43 @@
 /* eslint-disable no-sync */
 
-import * as cp from 'child_process'
 import { createReadStream } from 'fs'
 import { writeFile, chmod, readFile } from 'fs/promises'
 import * as path from 'path'
-import * as electronInstaller from 'electron-winstaller'
+import type * as electronInstaller from 'electron-winstaller'
+import type { ForgeMakeResult } from '@electron-forge/shared-types'
 import * as crypto from 'crypto'
-
 import {
+  getVersion,
   getProductName,
   getCompanyName,
   getSemverCompatibleVersion,
 } from '../app/package-info'
 import {
-  getDistPath,
-  getOSXZipPath,
+  getOSXZipName,
   getWindowsIdentifierName,
+  getWindowsReleaseNugetPackageName,
   getWindowsStandaloneName,
   getWindowsInstallerName,
   shouldMakeDelta,
   getUpdatesURL,
   isPublishable,
   getBundleSizes,
+  getDistPath,
   getDistRoot,
-  getDistArchitecture,
   getIconDirectory,
-  getWindowsReleaseNugetPackageName,
 } from './dist-info'
-import { rewriteWindowsReleasesFile } from './windows-releases'
 import { isGitHubActions } from './build-platforms'
-import { existsSync, rmSync, writeFileSync } from 'fs'
-import { getVersion } from '../app/package-info'
+import { existsSync, writeFileSync } from 'fs'
 import { computeBundleHashSync } from '../app/src/lib/compute-bundle-hash'
-import { rename } from 'fs/promises'
-import { join } from 'path'
+import { copyFile } from 'fs/promises'
+import { basename, join } from 'path'
 import { assertNonNullable } from '../app/src/lib/fatal-error'
 
+import { rewriteWindowsReleasesFile } from './windows-releases'
 import { packageAppImage } from './package-appimage'
 import { packageDebian, packageTransitionalDebian } from './package-debian'
 import { packageRedhat } from './package-redhat'
 
-const distPath = getDistPath()
 const productName = getProductName()
 const outputDir = getDistRoot()
 
@@ -50,47 +47,16 @@ const assertExistsSync = (path: string) => {
   }
 }
 
-if (process.platform === 'darwin') {
-  packageOSX()
-} else if (process.platform === 'win32') {
-  packageWindows()
-} else if (process.platform === 'linux') {
-  packageLinux()
-} else {
-  console.error(`I don't know how to package for ${process.platform} :(`)
-  process.exit(1)
-}
-
-console.log('Writing bundle size info…')
-writeFileSync(
-  path.join(getDistRoot(), 'bundle-size.json'),
-  JSON.stringify(getBundleSizes())
-)
-
-console.log('Writing bundle hash…')
-writeFileSync(
-  path.join(getDistRoot(), 'bundle-hash.json'),
-  JSON.stringify({
-    bundleHash: computeBundleHashSync(path.join(__dirname, '..', 'out')),
-  })
-)
-
-function packageOSX() {
-  const dest = getOSXZipPath()
-  rmSync(dest, { recursive: true, force: true })
-
-  console.log('Packaging for macOS…')
-  cp.execSync(
-    `ditto -ck --keepParent "${distPath}/${productName}.app" "${dest}"`
-  )
-}
-
-function packageWindows() {
+/** Preserve Squirrel identity, delta updates, MSI/EXE names and Azure signing. */
+export function getWindowsInstallerOptions(): Omit<
+  electronInstaller.Options,
+  'appDirectory' | 'outputDirectory'
+> {
   const iconSource = join(getIconDirectory(), 'icon-logo.ico')
 
   if (!existsSync(iconSource)) {
     console.error(`expected setup icon not found at location: ${iconSource}`)
-    process.exit(1)
+    throw new Error(`Missing installer icon: ${iconSource}`)
   }
 
   const splashScreenPath = path.resolve(
@@ -102,16 +68,17 @@ function packageWindows() {
     console.error(
       `expected setup splash screen gif not found at location: ${splashScreenPath}`
     )
-    process.exit(1)
+    throw new Error(`Missing installer splash screen: ${splashScreenPath}`)
   }
 
   const iconUrl = 'https://desktop.githubusercontent.com/app-icon.ico'
 
   const nugetPkgName = getWindowsIdentifierName()
-  const options: electronInstaller.Options = {
+  const options: Omit<
+    electronInstaller.Options,
+    'appDirectory' | 'outputDirectory'
+  > = {
     name: nugetPkgName,
-    appDirectory: distPath,
-    outputDirectory: outputDir,
     version: getSemverCompatibleVersion(),
     description: productName, // Required by SignPath
     authors: getCompanyName(),
@@ -122,6 +89,7 @@ function packageWindows() {
     title: productName,
     setupExe: getWindowsStandaloneName(),
     setupMsi: getWindowsInstallerName(),
+    noMsi: process.env.DESKTOP_SKIP_MSI === '1',
   }
 
   if (shouldMakeDelta()) {
@@ -152,42 +120,66 @@ function packageWindows() {
     options.signWithParams = `/v /fd SHA256 /tr "http://timestamp.acs.microsoft.com" /td SHA256 /dlib "${dlibPath}" /dmdf "${metadataPath}"`
   }
 
-  console.log('Packaging for Windows…')
-  electronInstaller
-    .createWindowsInstaller(options)
-    .then(() => console.log(`Installers created in ${outputDir}`))
-    .then(async () => {
-      // electron-winstaller (more specifically Squirrel.Windows) doesn't let
-      // us control the name of the nuget packages but we want them to include
-      // the architecture similar to how the setup exe and msi do so we'll just
-      // have to rename them here after the fact.
-      const arch = getDistArchitecture()
-      const releasesFileNames = new Map<string, string>()
+  return options
+}
 
-      for (const kind of shouldMakeDelta() ? ['full', 'delta'] : ['full']) {
-        const fromName = `${getWindowsIdentifierName()}-${getSemverCompatibleVersion()}-${kind}.nupkg`
-        const toName = getWindowsReleaseNugetPackageName(arch, kind)
-        const from = join(outputDir, fromName)
-        const to = join(outputDir, toName)
-
-        console.log(`Renaming ${from} to ${to}`)
-        await rename(from, to)
-        releasesFileNames.set(fromName, getGitHubReleaseAssetURL(toName))
+/** Copy Forge artifacts to the paths consumed by Desktop's release service. */
+export async function collectArtifacts(
+  results: ForgeMakeResult[],
+  outputDir: string
+) {
+  for (const result of results) {
+    const names = new Map<string, string>()
+    const releaseUrls = new Map<string, string>()
+    for (const artifact of result.artifacts) {
+      const name = basename(artifact)
+      let destinationName = name
+      if (result.platform === 'darwin' && name.endsWith('.zip')) {
+        destinationName = getOSXZipName()
+      } else if (result.platform === 'win32') {
+        const match = /-(full|delta)\.nupkg$/.exec(name)
+        if (match) {
+          destinationName = getWindowsReleaseNugetPackageName(
+            result.arch,
+            match[1]
+          )
+          releaseUrls.set(name, getGitHubReleaseAssetURL(destinationName))
+        }
       }
+      const destination = join(outputDir, destinationName)
+      await copyFile(artifact, destination)
+      names.set(name, destinationName)
+    }
 
-      // The update feed only hosts RELEASES, so its entries must point at the
-      // packages attached to the GitHub release.
-      const releasesPath = join(outputDir, 'RELEASES')
-      const releases = await readFile(releasesPath, 'utf8')
+    if (result.platform === 'win32') {
+      const releases = join(outputDir, 'RELEASES')
+      const contents = await readFile(releases, 'utf8')
       await writeFile(
-        releasesPath,
-        rewriteWindowsReleasesFile(releases, releasesFileNames)
+        releases,
+        rewriteWindowsReleasesFile(contents, releaseUrls)
       )
+    }
+    result.artifacts = result.artifacts.map(artifact =>
+      join(outputDir, names.get(basename(artifact)) ?? basename(artifact))
+    )
+  }
+  return results
+}
+
+/** Record release-service metadata only after every maker succeeds. */
+export async function finishMaking(results: ForgeMakeResult[]) {
+  await collectArtifacts(results, outputDir)
+  await writeFile(
+    join(outputDir, 'bundle-size.json'),
+    JSON.stringify(getBundleSizes())
+  )
+  await writeFile(
+    join(outputDir, 'bundle-hash.json'),
+    JSON.stringify({
+      bundleHash: computeBundleHashSync(path.join(__dirname, '..', 'out')),
     })
-    .catch(e => {
-      console.error(`Error packaging: ${e}`)
-      process.exit(1)
-    })
+  )
+  return results
 }
 
 function getSha256Checksum(fullPath: string): Promise<string> {
@@ -234,7 +226,7 @@ async function generateChecksums(files: Array<string>) {
   await writeFile(checksumFile, checksumsText)
 }
 
-async function packageLinux() {
+export async function packageLinux() {
   const helperPath = path.join(getDistPath(), 'chrome-sandbox')
   const exists = existsSync(helperPath)
 
@@ -242,29 +234,24 @@ async function packageLinux() {
     console.log('Updating file mode for chrome-sandbox…')
     await chmod(helperPath, 0o4755)
   }
-  try {
-    const appImagePackage = await packageAppImage()
-    const debianPackage = await packageDebian()
-    const transitionalDebianPackage = await packageTransitionalDebian()
-    const redhatPackage = await packageRedhat()
+  const appImagePackage = await packageAppImage()
+  const debianPackage = await packageDebian()
+  const transitionalDebianPackage = await packageTransitionalDebian()
+  const redhatPackage = await packageRedhat()
 
-    const installers = [
-      appImagePackage,
-      debianPackage,
-      transitionalDebianPackage,
-      redhatPackage,
-    ]
+  const installers = [
+    appImagePackage,
+    debianPackage,
+    transitionalDebianPackage,
+    redhatPackage,
+  ]
 
-    console.log(`Installers created:`)
-    for (const installer of installers) {
-      console.log(` - ${installer}`)
-    }
-
-    generateChecksums(installers)
-  } catch (err) {
-    console.error('A problem occurred with the packaging step', err)
-    process.exit(1)
+  console.log(`Installers created:`)
+  for (const installer of installers) {
+    console.log(` - ${installer}`)
   }
+
+  await generateChecksums(installers)
 }
 
 /** URL from which a file attached to this version's GitHub release is downloaded. */

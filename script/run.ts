@@ -24,7 +24,7 @@ if (process.platform === 'darwin') {
   process.exit(1)
 }
 
-export function run(spawnOptions: SpawnOptions, launchArgs: string[]) {
+export function run(spawnOptions: SpawnOptions) {
   try {
     // eslint-disable-next-line no-sync
     const stats = Fs.statSync(binaryPath)
@@ -37,9 +37,7 @@ export function run(spawnOptions: SpawnOptions, launchArgs: string[]) {
 
   const opts = Object.assign({}, spawnOptions)
 
-  opts.env = Object.assign(opts.env || {}, process.env, {
-    NODE_ENV: 'development',
-  })
+  opts.env = Object.assign({}, process.env, opts.env)
 
-  return spawn(binaryPath, launchArgs, opts)
+  return spawn(binaryPath, [], opts)
 }
