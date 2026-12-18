@@ -13,6 +13,9 @@ export interface IMenuItem {
   /** Is the menu item checked? Only applies to checkbox type. */
   readonly checked?: boolean
 
+  /** Whether to omit the item from the menu. Defaults to false. */
+  readonly hidden?: boolean
+
   /** Is the menu item enabled? Defaults to true. */
   readonly enabled?: boolean
 
@@ -83,6 +86,7 @@ export async function showContextualMenu(
   items: ReadonlyArray<IMenuItem>,
   addSpellCheckMenu = false
 ) {
+  items = getVisibleMenuItems(items)
   const indices = await invokeContextualMenu(
     serializeMenuItems(items),
     addSpellCheckMenu
@@ -95,6 +99,18 @@ export async function showContextualMenu(
       menuItem.action()
     }
   }
+}
+
+function getVisibleMenuItems(
+  items: ReadonlyArray<IMenuItem>
+): ReadonlyArray<IMenuItem> {
+  return items
+    .filter(item => !item.hidden)
+    .map(item =>
+      item.submenu
+        ? { ...item, submenu: getVisibleMenuItems(item.submenu) }
+        : item
+    )
 }
 
 /**

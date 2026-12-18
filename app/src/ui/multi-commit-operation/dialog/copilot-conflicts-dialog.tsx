@@ -1,3 +1,4 @@
+import { SystemDefaultProgramLabel } from '../../../models/editor-override'
 import * as React from 'react'
 import { join } from 'path'
 import { Dialog, DialogContent, DialogFooter } from '../../dialog'
@@ -220,6 +221,7 @@ export class CopilotConflictsDialog extends React.Component<
     if (resolvedExternalEditor !== null) {
       items.push({
         label: `Open in ${resolvedExternalEditor}`,
+        hidden: resolvedExternalEditor === SystemDefaultProgramLabel,
         action: () => this.props.openFileInExternalEditor(absolutePath),
       })
     }

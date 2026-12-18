@@ -1,3 +1,4 @@
+import { SystemDefaultProgramLabel } from '../../models/editor-override'
 import * as React from 'react'
 import * as Path from 'path'
 
@@ -1050,6 +1051,7 @@ export class FilterChangesList extends React.Component<
 
     return {
       label: openInExternalEditor,
+      hidden: externalEditorLabel === SystemDefaultProgramLabel,
       action: () => {
         this.props.onOpenItemInExternalEditor(file.path)
       },

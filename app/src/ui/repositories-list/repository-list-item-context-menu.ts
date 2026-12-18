@@ -1,3 +1,4 @@
+import { SystemDefaultProgramLabel } from '../../models/editor-override'
 import * as Path from 'path'
 
 import {
@@ -117,6 +118,7 @@ export const generateRepositoryListContextMenu = (
     },
     {
       label: openInExternalEditor,
+      hidden: config.externalEditorLabel === SystemDefaultProgramLabel,
       action: () =>
         config.onOpenInExternalEditor(repository, config.worktreePath),
       enabled: !missing,
@@ -214,6 +216,7 @@ export const generateWorktreeListItemContextMenu = (
     },
     {
       label: openInExternalEditor,
+      hidden: config.externalEditorLabel === SystemDefaultProgramLabel,
       action: () => config.onOpenInExternalEditor(repository, path),
     },
     { type: 'separator' },

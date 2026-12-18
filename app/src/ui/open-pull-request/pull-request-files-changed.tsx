@@ -1,3 +1,4 @@
+import { SystemDefaultProgramLabel } from '../../models/editor-override'
 import * as React from 'react'
 import * as Path from 'path'
 import { IDiff, ImageDiffType } from '../../models/diff'
@@ -221,6 +222,7 @@ export class PullRequestFilesChanged extends React.Component<
       },
       {
         label: openInExternalEditor,
+        hidden: externalEditorLabel === SystemDefaultProgramLabel,
         action: () => dispatcher.openInExternalEditor(repository, fullPath),
         enabled: fileExistsOnDisk,
       },
