@@ -1,16 +1,13 @@
 Upstream:
-- [GitHub Desktop 3.7.2-beta2 release notes](https://github.com/desktop/desktop/releases/tag/release-3.7.2-beta2)
-- [GitHub Desktop 3.7.2 release notes](https://github.com/desktop/desktop/releases/tag/release-3.7.2)
-- [GitHub Desktop 3.7.3-beta1 release notes](https://github.com/desktop/desktop/releases/tag/release-3.7.3-beta1)
-- [GitHub Desktop 3.7.3-beta2 release notes](https://github.com/desktop/desktop/releases/tag/release-3.7.3-beta2)
-- [GitHub Desktop 4.0.0 release notes](https://github.com/desktop/desktop/releases/tag/release-4.0.0)
+- [GitHub Desktop 4.0.1 release notes](https://github.com/desktop/desktop/releases/tag/release-4.0.1)
+- [GitHub Desktop 4.0.2-beta1 release notes](https://github.com/desktop/desktop/releases/tag/release-4.0.2-beta1)
 
 ## Changes and improvements:
 
-- [#333] The README now includes installation instructions for NixOS. Thank you @clinasama for writing the flake!
+- [#343] You can now use the arrow keys to navigate the file tree. Use the Left and Right arrow keys to collapse and expand folders.
 
-- [#343] When using the Folder Tree view mode, the context menu for a folder has been updated to follow the same logical structure as the context menu for a file. Additionally, the menu item for "Stash changes in folder" was missing and has now been added.
+- [#345] When multiple consecutive commits are selected in the history tab, the header now displays the size of the combined changes (+/- lines added/removed).
 
 ## Fixes:
 
-- [#342] Fixed a regression that caused the "GitHub" tab to always appear in the Clone dialog even if no GitHub account is signed in.
+- [#348] Fixed duplicate entries in the context menu when the configured external editor is "Use system default program".
