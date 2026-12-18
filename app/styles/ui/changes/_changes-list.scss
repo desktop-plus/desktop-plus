@@ -45,34 +45,6 @@
   }
 
   &.filtered-changes-list {
-    &.tree-view {
-      .file-tree-folder:focus-within {
-        --text-color: var(--box-selected-active-text-color);
-        --text-secondary-color: var(--box-selected-active-text-color);
-
-        background-color: var(--box-selected-active-background-color);
-
-        .file-tree-toggle:focus-visible {
-          outline: none;
-        }
-
-        @media (forced-colors: active) {
-          outline: 2px solid Highlight;
-          outline-offset: -2px;
-        }
-      }
-
-      .list-focus-container:has(.file-tree-folder:focus-within) .list-item.selected {
-        --box-selected-active-text-color: var(--box-selected-text-color);
-        --box-selected-active-background-color: var(--box-selected-background-color);
-
-        @media (forced-colors: active) {
-          outline: 1px solid CanvasText;
-          outline-offset: -2px;
-        }
-      }
-    }
-
     .filter-popover {
       text-align: right;
       min-width: 200px;

@@ -10,6 +10,8 @@ import { IMenuItem, showContextualMenu } from '../../lib/menu-item'
 
 import { CommittedFileChange } from '../../models/status'
 import { ClickSource, List } from '../lib/list'
+import { RowIndexPath } from '../lib/list/list-row-index-path'
+import { SectionList } from '../lib/list/section-list'
 import { FileTreeFolder } from '../lib/file-tree-folder'
 import { CommittedFileItem } from './committed-file-item'
 
@@ -27,6 +29,8 @@ interface IFileListProps {
   ) => void
   /** Group files by folder in a collapsible tree */
   readonly treeView?: boolean
+  /** Include folder disclosures in keyboard navigation. */
+  readonly navigateFolders?: boolean
   /** Extra context menu items for a folder in the tree view */
   readonly getFolderContextMenuItems?: (
     path: string
@@ -52,6 +56,23 @@ export class FileList extends React.Component<IFileListProps, IFileListState> {
         ? buildFileTreeRows(files, collapsedFolders)
         : files.map(file => ({ kind: 'file' as const, file, depth: 0 }))
   )
+
+  // The flattened commit tree uses one section, so only the row varies.
+  private readonly treeCallbacks = {
+    rowRenderer: ({ row }: RowIndexPath) => this.renderRow(row),
+    canSelectRow: ({ row }: RowIndexPath) => this.canSelectRow(row),
+    onSelectionChanged: (paths: ReadonlyArray<RowIndexPath>) =>
+      this.onSelectionChanged(paths.map(p => p.row)),
+    onRowDoubleClick: ({ row }: RowIndexPath, source: ClickSource) =>
+      this.onRowDoubleClick(row, source),
+    onRowContextMenu: (
+      { row }: RowIndexPath,
+      event: React.MouseEvent<HTMLDivElement>
+    ) => this.onRowContextMenu(row, event),
+    onRowKeyboardFocus: ({ row }: RowIndexPath) => this.onRowFocus(row),
+    onRowBlur: ({ row }: RowIndexPath) => this.onRowBlur(row),
+    getRowAriaLabel: ({ row }: RowIndexPath) => this.getFileAriaLabel(row),
+  }
 
   public constructor(props: IFileListProps) {
     super(props)
@@ -135,6 +156,7 @@ export class FileList extends React.Component<IFileListProps, IFileListState> {
           depth={r.depth}
           collapsed={r.collapsed}
           fileCount={r.files.length}
+          enableArrowDisclosure={this.props.navigateFolders}
           onToggleCollapsed={this.onToggleCollapsed}
           onContextMenu={this.onFolderContextMenu}
         />
@@ -182,6 +204,10 @@ export class FileList extends React.Component<IFileListProps, IFileListState> {
   private getFileAriaLabel = (row: number) => {
     const r = this.rows[row]
     if (r.kind === 'folder') {
+      // Let the disclosure button expose its own label and expanded state.
+      if (this.props.navigateFolders) {
+        return undefined
+      }
       return `${r.path} folder, ${r.collapsed ? 'collapsed' : 'expanded'}`
     }
     const { path, status } = r.file
@@ -190,6 +216,30 @@ export class FileList extends React.Component<IFileListProps, IFileListState> {
   }
 
   public render() {
+    const selectedRows = this.selectedRowsForFiles()
+    const invalidationProps = {
+      focusedRow: this.state.focusedRow,
+      rows: this.rows,
+    }
+    if (this.props.treeView && this.props.navigateFolders) {
+      return (
+        <div className="file-list tree-view">
+          <SectionList
+            rowCount={[this.rows.length]}
+            rowHeight={29}
+            {...this.treeCallbacks}
+            selectionMode="multi"
+            navigateHeaders={true}
+            selectedRows={selectedRows.map(row => ({ section: 0, row }))}
+            hasHiddenSelection={
+              this.props.selectedFiles.length > selectedRows.length
+            }
+            invalidationProps={invalidationProps}
+          />
+        </div>
+      )
+    }
+
     return (
       <div
         className={this.props.treeView ? 'file-list tree-view' : 'file-list'}
@@ -199,7 +249,7 @@ export class FileList extends React.Component<IFileListProps, IFileListState> {
           rowCount={this.rows.length}
           rowHeight={29}
           selectionMode="multi"
-          selectedRows={this.selectedRowsForFiles()}
+          selectedRows={selectedRows}
           canSelectRow={this.canSelectRow}
           onSelectionChanged={this.onSelectionChanged}
           onRowDoubleClick={this.onRowDoubleClick}
@@ -207,10 +257,7 @@ export class FileList extends React.Component<IFileListProps, IFileListState> {
           onRowKeyboardFocus={this.onRowFocus}
           onRowBlur={this.onRowBlur}
           getRowAriaLabel={this.getFileAriaLabel}
-          invalidationProps={{
-            focusedRow: this.state.focusedRow,
-            rows: this.rows,
-          }}
+          invalidationProps={invalidationProps}
         />
       </div>
     )

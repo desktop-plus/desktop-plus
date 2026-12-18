@@ -309,7 +309,7 @@ interface ISectionListProps {
    */
   readonly canSelectRow?: (row: RowIndexPath) => boolean
 
-  /** Navigate headers via [data-list-header-focus] and allow horizontal arrows. */
+  /** Focus non-selectable rows via [data-list-header-focus] and enable horizontal arrows. */
   readonly navigateHeaders?: boolean
 
   /**
@@ -876,13 +876,13 @@ export class SectionList extends React.Component<
   private isNavigableHeader(row: RowIndexPath | undefined) {
     return (
       this.props.navigateHeaders === true &&
-      row?.row === 0 &&
-      this.props.sectionHasHeader?.(row.section) === true
+      row !== undefined &&
+      !this.canSelectRow(row)
     )
   }
 
   private canFocusRow = (row: RowIndexPath) =>
-    this.canSelectRow(row) || this.isNavigableHeader(row)
+    this.props.navigateHeaders === true || this.canSelectRow(row)
 
   private getFirstSelectableRowIndexPath(): RowIndexPath | null {
     const { rowCount } = this.props
@@ -1209,14 +1209,16 @@ export class SectionList extends React.Component<
     }
 
     if (rowIndexPathEquals(rowIndex, this.focusRow)) {
-      // The currently focused row is going being unmounted so we'll move focus
+      // The currently focused row is being unmounted so we'll move focus
       // programmatically to the grid so that keyboard navigation still works
       if (element === null) {
         const rowGrid = this.grids.get(rowIndex.section)
-        if (rowGrid === undefined) {
+        if (rowGrid !== undefined) {
           const grid = ReactDOM.findDOMNode(rowGrid)
           if (grid instanceof HTMLElement) {
             grid.focus({ preventScroll: true })
+            // Focusing the grid blurs the row. Preserve its navigation position.
+            this.focusRow = rowIndex
           }
         }
       } else {
@@ -1302,7 +1304,7 @@ export class SectionList extends React.Component<
         <ListRow
           key={params.key}
           id={id}
-          role="option"
+          role={this.isNavigableHeader(indexPath) ? 'presentation' : 'option'}
           ariaLabel={ariaLabel}
           sectionHasHeader={sectionHasHeader}
           onRowRef={this.onRowRef}

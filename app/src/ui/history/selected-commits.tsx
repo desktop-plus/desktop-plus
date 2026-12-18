@@ -359,6 +359,7 @@ export class SelectedCommits extends DiffPresentationStateComponent<
           onContextMenu={this.onContextMenu}
           onRowDoubleClick={this.onRowDoubleClick}
           treeView={this.props.fileTreeView}
+          navigateFolders={this.props.fileTreeView}
           getFolderContextMenuItems={this.getFolderContextMenuItems}
         />
       </>
