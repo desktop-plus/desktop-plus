@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert'
+import { parseHTTPURL } from '../../src/lib/http-url'
 import {
   parseRemote,
   parseSSHRemote,
@@ -364,6 +365,13 @@ describe('remoteUrlToWebUrl', () => {
       remoteUrlToWebUrl('git@gitlab.example.com:hubot/repo.git'),
       'https://gitlab.example.com/hubot/repo'
     )
+  })
+
+  it('encodes spaces in scp-style paths for browser navigation', () => {
+    const url = remoteUrlToWebUrl('git@git.example:My Team/My Repo.git')
+    assert(url !== null)
+    assert.equal(url, 'https://git.example/My%20Team/My%20Repo')
+    assert.equal(parseHTTPURL(url)?.href, url)
   })
 
   it('converts scp-style SSH remotes without a username', () => {

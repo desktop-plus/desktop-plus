@@ -142,7 +142,7 @@ export function remoteUrlToWebUrl(remoteUrl: string): string | null {
 
   const scpLike = scpLikeRemoteRegex.exec(url)
   if (scpLike !== null) {
-    return buildWebUrl(scpLike[1], scpLike[2])
+    return buildWebUrl(scpLike[1], scpLike[2].replaceAll(' ', '%20'))
   }
 
   const parsed = tryParseUrl(url)
