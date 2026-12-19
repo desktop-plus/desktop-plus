@@ -778,7 +778,10 @@ jobs:
     name: Publish AUR package
     needs: [release_github, compute_version]
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/')
+    if: |
+      !cancelled() && !failure() &&
+      needs.release_github.result == 'success' &&
+      startsWith(github.ref, 'refs/tags/')
     permissions:
       contents: read
     env:
@@ -920,7 +923,10 @@ jobs:
     name: Publish Windows update feed
     needs: [release_github, compute_version]
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/')
+    if: |
+      !cancelled() && !failure() &&
+      needs.release_github.result == 'success' &&
+      startsWith(github.ref, 'refs/tags/')
     permissions:
       contents: read
     env:
@@ -983,7 +989,10 @@ jobs:
     name: Publish RPM package
     needs: release_github
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/')
+    if: |
+      !cancelled() && !failure() &&
+      needs.release_github.result == 'success' &&
+      startsWith(github.ref, 'refs/tags/')
     permissions:
       contents: read
     steps:
@@ -1052,7 +1061,10 @@ jobs:
     name: Publish DEB package
     needs: release_github
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/')
+    if: |
+      !cancelled() && !failure() &&
+      needs.release_github.result == 'success' &&
+      startsWith(github.ref, 'refs/tags/')
     permissions:
       contents: read
     steps:
@@ -1119,7 +1131,10 @@ jobs:
     name: Publish winget package
     needs: [release_github, compute_version]
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/')
+    if: |
+      !cancelled() && !failure() &&
+      needs.release_github.result == 'success' &&
+      startsWith(github.ref, 'refs/tags/')
     permissions: {}
     steps:
       - name: Publish to winget
@@ -1135,7 +1150,10 @@ jobs:
     name: Publish Homebrew cask
     needs: [release_github, compute_version]
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/')
+    if: |
+      !cancelled() && !failure() &&
+      needs.release_github.result == 'success' &&
+      startsWith(github.ref, 'refs/tags/')
     permissions:
       contents: read
     env:
