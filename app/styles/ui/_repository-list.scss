@@ -49,7 +49,6 @@
 
     .icon-for-repository {
       // Some room between the icon and repository name
-      margin-left: var(--spacing-third);
       margin-right: var(--spacing-half);
 
       // Always let the octicon dictate the amount of space it needs
@@ -148,6 +147,10 @@
   }
 
   .repository-group-header {
+    --pull-group-width: 64px;
+    --disclosure-size: 14px;
+
+    position: relative;
     display: flex;
     align-items: center;
     flex: 1;
@@ -160,7 +163,7 @@
       display: flex;
       align-items: center;
       text-align: left;
-      padding: 0 0 0 2px;
+      padding: 0 var(--spacing);
       background: transparent;
       border: none;
       color: inherit;
@@ -173,11 +176,11 @@
       }
 
       .octicon {
-        width: 12px;
-        height: 12px;
-        margin-right: 1px;
+        width: var(--disclosure-size);
+        height: var(--disclosure-size);
+        margin-left: var(--spacing-half);
         flex-shrink: 0;
-        color: var(--text-secondary-color-muted);
+        color: var(--text-secondary-color);
       }
     }
 
@@ -190,24 +193,28 @@
       display: block;
       flex: 1;
       min-width: 0;
-      padding: 0 var(--spacing) 0 0;
+      padding: 0;
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;
     }
 
     .pull-group-button {
-      flex-shrink: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      position: absolute;
+      right: calc(var(--spacing-double) + var(--disclosure-size));
+      width: var(--pull-group-width);
       height: 16px;
       min-width: 0;
-      margin-right: var(--spacing-half);
-      padding: 0 var(--spacing-half);
+      padding: 0;
+      font-size: var(--font-size-sm);
       background: transparent;
       border: none;
       box-shadow: none;
       color: var(--text-secondary-color);
-      opacity: 0;
-      transition: opacity 0.1s ease-in-out;
 
       &:hover,
       &:focus {
@@ -221,38 +228,17 @@
       }
     }
 
-    .delete-group-button {
-      flex-shrink: 0;
-      height: 16px;
-      min-width: 0;
-      margin-right: var(--spacing-half);
-      padding: 0 var(--spacing-half);
-      background: transparent;
-      border: none;
-      box-shadow: none;
-      color: var(--text-secondary-color);
-      opacity: 0;
-      transition: opacity 0.1s ease-in-out;
-
-      &:hover,
-      &:focus {
-        background: transparent;
-        color: var(--error-color);
-      }
-
-      .octicon {
-        width: 12px;
-        height: 12px;
-      }
-    }
-
-    &:hover .pull-group-button,
-    &:focus-within .pull-group-button,
-    &:hover .delete-group-button,
-    &:focus-within .delete-group-button,
+    &:hover,
+    &:has(:focus-visible),
     // A pull in progress keeps its spinner visible after the pointer leaves
-    .pull-group-button.pulling {
-      opacity: 1;
+    &:has(.pull-group-button.pulling) {
+      .pull-group-button {
+        display: flex;
+      }
+
+      .repository-group-disclosure .octicon {
+        margin-left: calc(var(--pull-group-width) + var(--spacing));
+      }
     }
   }
 
