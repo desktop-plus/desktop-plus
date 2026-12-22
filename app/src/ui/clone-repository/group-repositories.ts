@@ -4,7 +4,10 @@ import { OcticonSymbol } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
 import entries from 'lodash/entries'
 import groupBy from 'lodash/groupBy'
-import { caseInsensitiveEquals, compare } from '../../lib/compare'
+import {
+  caseInsensitiveEquals,
+  caseInsensitiveCompare,
+} from '../../lib/compare'
 
 /** The identifier for the "Your Repositories" grouping. */
 export const YourRepositoriesIdentifier = 'your-repositories'
@@ -50,7 +53,7 @@ const toListItems = (repositories: ReadonlyArray<IAPIRepository>) =>
       icon: getIcon(repo),
       archived: repo.archived,
     }))
-    .sort((x, y) => compare(x.name, y.name))
+    .sort((x, y) => caseInsensitiveCompare(x.name, y.name))
 
 export function groupRepositories(
   repositories: ReadonlyArray<IAPIRepository>,
@@ -70,7 +73,7 @@ export function groupRepositories(
       } else if (y.identifier === YourRepositoriesIdentifier) {
         return 1
       } else {
-        return compare(x.identifier, y.identifier)
+        return caseInsensitiveCompare(x.identifier, y.identifier)
       }
     })
 }
