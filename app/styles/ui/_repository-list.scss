@@ -163,7 +163,7 @@
       display: flex;
       align-items: center;
       text-align: left;
-      padding: 0 var(--spacing);
+      padding: 0 calc(var(--spacing) + 2px) 0 var(--spacing);
       background: transparent;
       border: none;
       color: inherit;
@@ -205,7 +205,7 @@
       justify-content: center;
       gap: 4px;
       position: absolute;
-      right: calc(var(--spacing-double) + var(--disclosure-size));
+      right: calc(var(--spacing) + var(--spacing-half) + var(--disclosure-size));
       width: var(--pull-group-width);
       height: 16px;
       min-width: 0;
@@ -237,7 +237,7 @@
       }
 
       .repository-group-disclosure .octicon {
-        margin-left: calc(var(--pull-group-width) + var(--spacing));
+        margin-left: calc(var(--pull-group-width) + var(--spacing-half));
       }
     }
   }
