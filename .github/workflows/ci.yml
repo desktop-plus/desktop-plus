@@ -181,14 +181,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, windows-2022, ubuntu-latest]
+        os: [macos-15, windows-2022, ubuntu-24.04]
         arch: [x64, arm64]
         include:
           - os: macos-15
             friendlyName: macOS
           - os: windows-2022
             friendlyName: Windows
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             friendlyName: Linux
     timeout-minutes: 60
     environment: ${{ inputs.environment }}

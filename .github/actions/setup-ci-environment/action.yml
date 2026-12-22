@@ -60,7 +60,7 @@ runs:
           node_modules
           app/node_modules
         key:
-          desktop-node-modules-v3-${{ runner.os }}-${{ inputs.arch }}-${{
+          desktop-node-modules-v3-${{ matrix.os }}-${{ inputs.arch }}-${{
           inputs.node-version }}-${{ steps.cache-keys.outputs.dependencies-hash
           }}-${{ hashFiles('app/.npmrc', '.npmrc', 'vendor/**',
           'script/post-install.ts', 'script/npm.ts') }}
