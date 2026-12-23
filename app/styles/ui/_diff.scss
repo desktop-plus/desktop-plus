@@ -949,6 +949,12 @@
       flex-shrink: 0;
     }
 
+    .lines-added-deleted {
+      margin-right: var(--spacing);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     .diff-whole-file-toggle-component {
       margin-right: var(--spacing);
       flex-shrink: 0;

@@ -1,4 +1,6 @@
 import * as React from 'react'
+import memoize from 'memoize-one'
+import { countDiffLines } from '../../lib/diff-line-counts'
 import { PathLabel } from '../lib/path-label'
 import { AppFileStatus } from '../../models/status'
 import { IDiff, DiffType } from '../../models/diff'
@@ -51,6 +53,8 @@ interface IDiffHeaderProps {
 
 /** Displays information about a file */
 export class DiffHeader extends React.Component<IDiffHeaderProps, {}> {
+  private readonly getLineCounts = memoize(countDiffLines)
+
   public render() {
     const status = this.props.status
     const fileStatus = mapStatus(status)
@@ -58,6 +62,8 @@ export class DiffHeader extends React.Component<IDiffHeaderProps, {}> {
     return (
       <div className="header">
         <PathLabel path={this.props.path} status={this.props.status} />
+
+        {this.renderLineCounts()}
 
         {this.renderWholeFileToggle()}
 
@@ -69,6 +75,27 @@ export class DiffHeader extends React.Component<IDiffHeaderProps, {}> {
           title={fileStatus}
         />
       </div>
+    )
+  }
+
+  private renderLineCounts() {
+    const { diff } = this.props
+    const textDiff = diff?.kind === DiffType.Image ? diff.textDiff : diff
+    if (!textDiff || !('hunks' in textDiff)) {
+      return null
+    }
+
+    const { added, removed } = this.getLineCounts(textDiff.hunks)
+    if (added === 0 && removed === 0) {
+      return null
+    }
+
+    const label = `Lines added: ${added}, lines removed: ${removed}`
+    return (
+      <span className="lines-added-deleted" role="img" aria-label={label}>
+        <span className="lines-added">+{added}</span>{' '}
+        <span className="lines-deleted">-{removed}</span>
+      </span>
     )
   }
 
