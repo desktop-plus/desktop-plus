@@ -944,9 +944,21 @@
 
     @include octicon-status;
 
+    .path-label-component:has(+ .diff-whole-file-toggle-component) {
+      flex-grow: 0;
+    }
+
     .diff-options-component {
-      margin-right: var(--spacing-half);
+      margin-left: var(--spacing);
       flex-shrink: 0;
+
+      > button {
+        min-height: 20px;
+
+        > span > .octicon {
+          display: block;
+        }
+      }
     }
 
     .lines-added-deleted {
@@ -956,7 +968,8 @@
     }
 
     .diff-whole-file-toggle-component {
-      margin-right: var(--spacing);
+      margin-right: auto;
+      padding-right: var(--spacing);
       flex-shrink: 0;
     }
 

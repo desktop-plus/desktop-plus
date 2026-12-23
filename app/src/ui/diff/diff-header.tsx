@@ -63,17 +63,17 @@ export class DiffHeader extends React.Component<IDiffHeaderProps, {}> {
       <div className="header">
         <PathLabel path={this.props.path} status={this.props.status} />
 
-        {this.renderLineCounts()}
-
         {this.renderWholeFileToggle()}
 
-        {this.renderDiffOptions()}
+        {this.renderLineCounts()}
 
         <Octicon
           symbol={iconForStatus(status)}
           className={'status status-' + fileStatus.toLowerCase()}
           title={fileStatus}
         />
+
+        {this.renderDiffOptions()}
       </div>
     )
   }
