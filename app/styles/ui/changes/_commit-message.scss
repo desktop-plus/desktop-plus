@@ -511,3 +511,27 @@
     transform: none;
   }
 }
+
+// Let the changes list keep its minimum height and the commit controls
+// keep their intrinsic size, even if the user drags past either limit.
+#resizable-commit-message[data-resized] {
+  min-height: min-content;
+
+  .commit-message-component,
+  .commit-mode-stage,
+  .description-focus-container,
+  .description-field,
+  .description-field textarea {
+    flex: 1 0 auto;
+  }
+
+  .description-focus-container {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .description-field textarea {
+    height: var(--text-field-height);
+    min-height: var(--text-field-height);
+  }
+}

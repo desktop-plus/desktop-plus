@@ -21,3 +21,27 @@
     border: none;
   }
 }
+
+.vertical-resizable-component {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+
+  > .vertical-resize-handle {
+    position: absolute;
+    top: -3px;
+    left: 0;
+    height: 6px;
+    width: 100%;
+    padding: 0;
+    z-index: var(--drag-overlay-z-index);
+    cursor: ns-resize;
+    background: none;
+    border: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--focus-color);
+      outline-offset: -2px;
+    }
+  }
+}
