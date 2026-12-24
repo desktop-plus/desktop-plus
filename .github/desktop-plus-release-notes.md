@@ -1,13 +1,18 @@
 Upstream:
-- [GitHub Desktop 4.0.1 release notes](https://github.com/desktop/desktop/releases/tag/release-4.0.1)
-- [GitHub Desktop 4.0.2-beta1 release notes](https://github.com/desktop/desktop/releases/tag/release-4.0.2-beta1)
+- 
 
 ## Changes and improvements:
 
-- [#343] You can now use the arrow keys to navigate the file tree. Use the Left and Right arrow keys to collapse and expand folders.
+- [#346] Redesigned the group expand/contract widget in the repository list to make it more visible. Thanks @3vorp!
 
-- [#345] When multiple consecutive commits are selected in the history tab, the header now displays the size of the combined changes (+/- lines added/removed).
+- [#354] Made the "Clone a repository" dialog slightly taller to show more repositories in the list. The list order is now case-insensitive.
+
+- [#356] File headers now display their added and removed lines (+/-).
+
+- [#350] There is now a [dedicated branding folder](https://github.com/desktop-plus/desktop-plus/tree/main/docs/branding) with our logo in different formats, including a new vector (SVG) version. Thanks @QuentiumYT!
+
+- [#357] You can now resize the commit message box. Simply click on the edge above the commit title and drag up or down.
 
 ## Fixes:
 
-- [#348] Fixed duplicate entries in the context menu when the configured external editor is "Use system default program".
+- [#355] Restored support for older x86 CPUs.
