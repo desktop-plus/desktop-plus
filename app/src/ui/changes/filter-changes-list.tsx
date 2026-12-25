@@ -4,6 +4,7 @@ import * as Path from 'path'
 
 import { Dispatcher } from '../dispatcher'
 import { recordAssistedCommitMetric } from '../../lib/assisted-commit/metrics'
+import { getNumber, setNumber } from '../../lib/local-storage'
 import { IMenuItem } from '../../lib/menu-item'
 import { revealInFileManager } from '../../lib/app-shell'
 import { encodePathAsUrl } from '../../lib/path'
@@ -371,16 +372,29 @@ function getCheckBoxValueFromIncludeAll(
   return CheckboxValue.Mixed
 }
 
+const commitMessageHeightKey = 'commit-message-height'
+
 function ResizableCommitMessage(props: { readonly children: JSX.Element }) {
-  const [height, setHeight] = React.useState<number>()
-  const resetHeight = React.useCallback(() => setHeight(undefined), [])
+  const [height, setHeight] = React.useState(() =>
+    getNumber(commitMessageHeightKey)
+  )
+
+  const resize = React.useCallback((newHeight: number) => {
+    setNumber(commitMessageHeightKey, newHeight)
+    setHeight(newHeight)
+  }, [])
+
+  const resetHeight = React.useCallback(() => {
+    localStorage.removeItem(commitMessageHeightKey)
+    setHeight(undefined)
+  }, [])
 
   return (
     <VerticalResizable
       id="resizable-commit-message"
       description="commit message"
       height={height}
-      onResize={setHeight}
+      onResize={resize}
       onReset={resetHeight}
     >
       {props.children}
