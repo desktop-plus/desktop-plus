@@ -58,11 +58,7 @@ export class DeleteRepositoryGroup extends React.Component<
 
           <div>
             <Checkbox
-              label={
-                __DARWIN__
-                  ? `Also Remove These Repositories From Desktop Plus`
-                  : `Also remove these repositories from Desktop Plus`
-              }
+              label={'Also remove these repositories from Desktop Plus'}
               value={
                 this.state.removeRepositories
                   ? CheckboxValue.On
