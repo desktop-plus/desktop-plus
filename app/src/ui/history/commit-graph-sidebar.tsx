@@ -14,7 +14,7 @@ import { CommitList } from './commit-list'
 import type { ICommitListItemRenderProps } from './commit-list'
 import { Button } from '../lib/button'
 import { Checkbox, CheckboxValue } from '../lib/checkbox'
-import { Resizable } from '../resizable'
+import { Resizable, PersistedVerticalResizable } from '../resizable'
 import { Account } from '../../models/account'
 import { Emoji } from '../../lib/emoji'
 import { KeyboardInsertionData } from '../lib/list'
@@ -707,21 +707,30 @@ export class CommitGraphSidebar extends React.Component<
     const { commitGraphBranchListWidth } = this.props
 
     return (
-      <Resizable
-        id="commitGraph-branches-pane"
-        width={commitGraphBranchListWidth.value}
-        minimumWidth={commitGraphBranchListWidth.min}
-        maximumWidth={commitGraphBranchListWidth.max}
-        onResize={this.commitGraph_onBranchListResize}
-        onReset={this.commitGraph_onBranchListReset}
-        description="Commit graph branch list"
+      <PersistedVerticalResizable
+        id="commitGraph-branch-list-height"
+        description="commit graph branch list"
+        storageKey="commit-graph-branch-list-height"
+        edge="bottom"
+        maxHeightOnly={true}
+        minimumHeight={50}
       >
-        <div className="commitGraph-branches-pane">
-          <div className="commitGraph-branch-list" role="group">
-            {groups.map(group => this.commitGraph_renderBranchGroup(group))}
+        <Resizable
+          id="commitGraph-branches-pane"
+          width={commitGraphBranchListWidth.value}
+          minimumWidth={commitGraphBranchListWidth.min}
+          maximumWidth={commitGraphBranchListWidth.max}
+          onResize={this.commitGraph_onBranchListResize}
+          onReset={this.commitGraph_onBranchListReset}
+          description="Commit graph branch list"
+        >
+          <div className="commitGraph-branches-pane">
+            <div className="commitGraph-branch-list" role="group">
+              {groups.map(group => this.commitGraph_renderBranchGroup(group))}
+            </div>
           </div>
-        </div>
-      </Resizable>
+        </Resizable>
+      </PersistedVerticalResizable>
     )
   }
 

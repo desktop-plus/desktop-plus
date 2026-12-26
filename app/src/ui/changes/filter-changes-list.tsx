@@ -4,7 +4,6 @@ import * as Path from 'path'
 
 import { Dispatcher } from '../dispatcher'
 import { recordAssistedCommitMetric } from '../../lib/assisted-commit/metrics'
-import { getNumber, setNumber } from '../../lib/local-storage'
 import { IMenuItem } from '../../lib/menu-item'
 import { revealInFileManager } from '../../lib/app-shell'
 import { encodePathAsUrl } from '../../lib/path'
@@ -41,7 +40,7 @@ import {
   CopySelectedRelativePathsLabel,
 } from '../lib/context-menu'
 import { getDefaultFileAction } from '../lib/default-file-action'
-import { VerticalResizable } from '../resizable'
+import { PersistedVerticalResizable } from '../resizable'
 import { CommitMessage } from './commit-message'
 import { ChangedFile } from './changed-file'
 import { IAutocompletionProvider } from '../autocompletion'
@@ -370,36 +369,6 @@ function getCheckBoxValueFromIncludeAll(
   }
 
   return CheckboxValue.Mixed
-}
-
-const commitMessageHeightKey = 'commit-message-height'
-
-function ResizableCommitMessage(props: { readonly children: JSX.Element }) {
-  const [height, setHeight] = React.useState(() =>
-    getNumber(commitMessageHeightKey)
-  )
-
-  const resize = React.useCallback((newHeight: number) => {
-    setNumber(commitMessageHeightKey, newHeight)
-    setHeight(newHeight)
-  }, [])
-
-  const resetHeight = React.useCallback(() => {
-    localStorage.removeItem(commitMessageHeightKey)
-    setHeight(undefined)
-  }, [])
-
-  return (
-    <VerticalResizable
-      id="resizable-commit-message"
-      description="commit message"
-      height={height}
-      onResize={resize}
-      onReset={resetHeight}
-    >
-      {props.children}
-    </VerticalResizable>
-  )
 }
 
 export class FilterChangesList extends React.Component<
@@ -1490,7 +1459,15 @@ export class FilterChangesList extends React.Component<
       />
     )
 
-    return <ResizableCommitMessage>{form}</ResizableCommitMessage>
+    return (
+      <PersistedVerticalResizable
+        id="resizable-commit-message"
+        description="commit message"
+        storageKey="commit-message-height"
+      >
+        {form}
+      </PersistedVerticalResizable>
+    )
   }
 
   private onSuccessfulCommitCreated = () => {

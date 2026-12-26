@@ -39,6 +39,11 @@
     background: none;
     border: none;
 
+    &[data-edge='bottom'] {
+      top: auto;
+      bottom: -3px;
+    }
+
     &:focus-visible {
       outline: 2px solid var(--focus-color);
       outline-offset: -2px;

@@ -45,16 +45,37 @@
     background: var(--box-alt-background-color);
   }
 
+  @container commit-graph (width >= 550px) {
+    #commitGraph-branch-list-height {
+      display: contents;
+
+      > .vertical-resize-handle {
+        display: none;
+      }
+    }
+  }
+
   @container commit-graph (width < 550px) {
     .commitGraph-view {
       flex-flow: column nowrap;
     }
-    // since the branch list is normally resizable,
-    // the inline size style needs to be overridden
-    #commitGraph-branches-pane {
-      width: auto !important;
+    .commitGraph-list {
+      min-height: 20%;
+    }
+
+    #commitGraph-branch-list-height {
+      min-height: 0;
       max-height: 50%;
     }
+
+    #commitGraph-branches-pane {
+      display: contents;
+
+      > .resize-handle {
+        display: none;
+      }
+    }
+
     .commitGraph-branches-pane {
       border-right: none;
       border-bottom: var(--base-border);
