@@ -8,6 +8,7 @@ import { ManualConflictResolution } from '../../../models/manual-conflict-resolu
 import { FileList } from '../../history/file-list'
 import { SeamlessDiffSwitcher } from '../../diff/seamless-diff-switcher'
 import { DiffOptions } from '../../diff/diff-options'
+import { Emoji } from '../../../lib/emoji'
 import { Repository } from '../../../models/repository'
 import { Dispatcher } from '../../dispatcher'
 import { openFile } from '../../lib/open-file'
@@ -28,6 +29,9 @@ import {
 interface ICopilotConflictsChangesProps {
   readonly repository: Repository
   readonly dispatcher: Dispatcher
+
+  /** Map from the emoji shortcut (e.g., :+1:) to the image's local path. */
+  readonly emoji: Map<string, Emoji>
   readonly conflictedFiles: ReadonlyArray<WorkingDirectoryFileChange>
   readonly copilotResolutions: ReadonlyArray<IFileResolution> | null
   readonly manualResolutions: Map<string, ManualConflictResolution>
@@ -466,6 +470,7 @@ export class CopilotConflictsChanges extends React.Component<
                 diff={diff}
                 externalFileContents={fileContents}
                 imageDiffType={this.state.imageDiffType}
+                emoji={this.props.emoji}
                 hideWhitespaceInDiff={hideWhitespaceInDiff}
                 showSideBySideDiff={showSideBySideDiff}
                 showDiffMinimap={showDiffMinimap}

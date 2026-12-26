@@ -52,6 +52,7 @@ describe('binary file reveal', () => {
       repository,
       readOnly: true,
       imageDiffType: ImageDiffType.TwoUp,
+      emoji: new Map(),
       hideWhitespaceInDiff: false,
       showSideBySideDiff: false,
       showDiffCheckMarks: false,

@@ -61,6 +61,20 @@ interface ISandboxedMarkdownProps {
    * or other typographic styles without breaking iframe isolation.
    */
   readonly customCSS?: string
+
+  /**
+   * Whether single line breaks are kept, like GitHub does in comments but not
+   * in Markdown files. Defaults to true.
+   */
+  readonly breaks?: boolean
+
+  /**
+   * Loads an image that the markdown refers to with a relative path, which the
+   * sandboxed iframe has no access to.
+   *
+   * Returns the image as a data URI, or null if there is no such image.
+   */
+  readonly loadRelativeImage?: (path: string) => Promise<string | null>
 }
 
 interface ISandboxedMarkdownState {
@@ -91,6 +105,17 @@ export class SandboxedMarkdown extends React.PureComponent<
 
   private lastContainerHeight = -Infinity
 
+  /** Whether filters or images still have to be applied to the document. */
+  private isLoading = true
+
+  /**
+   * The text wraps differently when the width changes. The height is updated in
+   * the next frame as doing it right away would notify the observer again.
+   */
+  private readonly resizeObserver = new ResizeObserver(() =>
+    requestAnimationFrame(this.refreshHeight)
+  )
+
   public constructor(props: ISandboxedMarkdownProps) {
     super(props)
 
@@ -109,8 +134,19 @@ export class SandboxedMarkdown extends React.PureComponent<
       return
     }
 
-    const newHeight =
-      this.frameRef.contentDocument?.firstElementChild?.clientHeight ?? 400
+    // The html element is at least as tall as the iframe, so its height would
+    // never shrink. There is no content before the first document has loaded.
+    const contentHeight =
+      this.frameRef.contentDocument?.getElementById('content')?.offsetHeight
+    if (contentHeight === undefined) {
+      return
+    }
+
+    // Wait with shrinking until the new contents are complete. Otherwise the
+    // scroll position would be lost whenever the markdown changes.
+    const newHeight = this.isLoading
+      ? Math.max(contentHeight, this.lastContainerHeight)
+      : contentHeight
 
     if (newHeight !== this.lastContainerHeight) {
       this.lastContainerHeight = newHeight
@@ -125,13 +161,17 @@ export class SandboxedMarkdown extends React.PureComponent<
   public async componentDidMount() {
     this.renderMarkdown()
 
+    if (this.frameContainingDivRef.current !== null) {
+      this.resizeObserver.observe(this.frameContainingDivRef.current)
+    }
+
     document.addEventListener('scroll', this.onDocumentScroll, {
       capture: true,
     })
   }
 
   public renderMarkdown = async () => {
-    const { markdown } = this.props
+    const { markdown, breaks = true } = this.props
 
     const body = DOMPurify.sanitize(
       marked(markdown, {
@@ -141,7 +181,7 @@ export class SandboxedMarkdown extends React.PureComponent<
         // https://marked.js.org/using_advanced, If true, add <br> on a single
         // line break (copies GitHub behavior on comments, but not on rendered
         // markdown files). Requires gfm be true.
-        breaks: true,
+        breaks,
       })
     )
 
@@ -178,6 +218,7 @@ export class SandboxedMarkdown extends React.PureComponent<
     // -- https://csplite.com/csp/test188/
     const oldDocument = this.frameRef.contentDocument
     this.currentDocument = null
+    this.isLoading = true
     this.frameRef.src = `data:text/html;charset=utf-8;base64,${b64src}`
 
     const waitForNewDocument = () => {
@@ -216,6 +257,7 @@ export class SandboxedMarkdown extends React.PureComponent<
   }
 
   public componentWillUnmount() {
+    this.resizeObserver.disconnect()
     document.removeEventListener('scroll', this.onDocumentScroll)
   }
 
@@ -250,6 +292,13 @@ export class SandboxedMarkdown extends React.PureComponent<
         ${scrapeVariable('--md-fg-default-color')}
         ${scrapeVariable('--md-fg-muted-color')}
         ${scrapeVariable('--md-danger-fg-color')}
+        ${scrapeVariable('--md-danger-emphasis-color')}
+        ${scrapeVariable('--md-success-fg-color')}
+        ${scrapeVariable('--md-success-emphasis-color')}
+        ${scrapeVariable('--md-attention-fg-color')}
+        ${scrapeVariable('--md-attention-emphasis-color')}
+        ${scrapeVariable('--md-done-fg-color')}
+        ${scrapeVariable('--md-done-emphasis-color')}
         ${scrapeVariable('--md-neutral-muted-color')}
         ${scrapeVariable('--md-accent-emphasis-color')}
         ${scrapeVariable('--md-accent-fg-color')}
@@ -300,6 +349,16 @@ export class SandboxedMarkdown extends React.PureComponent<
     doc.addEventListener('click', ev => {
       if (doc.defaultView && ev.target instanceof doc.defaultView.Element) {
         const a = ev.target.closest('a')
+
+        // Let the browser scroll to headings, such as from a table of contents.
+        // With a base href these links would lead away from the document.
+        if (
+          this.props.baseHref === undefined &&
+          a?.getAttribute('href')?.startsWith('#')
+        ) {
+          return
+        }
+
         if (a !== null) {
           ev.preventDefault()
 
@@ -354,11 +413,56 @@ export class SandboxedMarkdown extends React.PureComponent<
       detail.addEventListener('toggle', this.refreshHeight)
     )
 
-    this.applyFilters(doc)
+    this.completeDocument(doc)
     this.setupLinkInterceptor(doc)
     this.setupTooltips(doc)
 
     this.props.onMarkdownParsed?.()
+  }
+
+  private async completeDocument(doc: Document) {
+    await Promise.all([this.applyFilters(doc), this.loadRelativeImages(doc)])
+
+    if (this.currentDocument === doc) {
+      this.isLoading = false
+      this.refreshHeight()
+    }
+  }
+
+  private async loadRelativeImages(doc: Document) {
+    const { loadRelativeImage } = this.props
+    if (loadRelativeImage === undefined) {
+      return
+    }
+
+    const load = async (element: Element, attribute: 'src' | 'srcset') => {
+      const path = element.getAttribute(attribute)
+      if (path === null || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(path)) {
+        return
+      }
+
+      // A srcset may list several images, which isn't supported
+      if (attribute === 'srcset' && /[\s,]/.test(path)) {
+        return
+      }
+
+      const dataUri = await loadRelativeImage(path)
+      if (dataUri !== null) {
+        element.setAttribute(attribute, dataUri)
+      }
+    }
+
+    await Promise.all([
+      ...Array.from(doc.querySelectorAll('img'), e => load(e, 'src')),
+      ...Array.from(doc.querySelectorAll('source'), e => load(e, 'srcset')),
+    ])
+
+    // Images only take up space once they are decoded
+    await Promise.allSettled(
+      Array.from(doc.images)
+        .filter(img => img.src.startsWith('data:'))
+        .map(img => img.decode())
+    )
   }
 
   private async applyFilters(doc: Document) {

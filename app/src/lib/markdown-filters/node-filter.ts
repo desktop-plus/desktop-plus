@@ -1,4 +1,5 @@
 import memoizeOne from 'memoize-one'
+import { AlertFilter } from './alert-filter'
 import { EmojiFilter } from './emoji-filter'
 import { IssueLinkFilter } from './issue-link-filter'
 import { IssueMentionFilter } from './issue-mention-filter'
@@ -52,7 +53,7 @@ export interface ICustomMarkdownFilterOptions {
 export const buildCustomMarkDownNodeFilterPipe = memoizeOne(
   (options: ICustomMarkdownFilterOptions): ReadonlyArray<INodeFilter> => {
     const { emoji, repository, markdownContext } = options
-    const filterPipe: Array<INodeFilter> = []
+    const filterPipe: Array<INodeFilter> = [new AlertFilter()]
 
     if (repository !== undefined) {
       /* The CloseKeywordFilter must be applied before the IssueMentionFilter or

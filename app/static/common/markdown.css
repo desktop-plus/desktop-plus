@@ -93,6 +93,8 @@ changes from the original, just a note that this will not match 1-1)
 }
 
 .markdown-body blockquote {
+	margin-left: 0;
+	margin-right: 0;
 	padding: 0 1em;
 	color: var(--md-fg-muted-color);
 	border-left: .25em solid var(--md-border-default-color)
@@ -104,6 +106,68 @@ changes from the original, just a note that this will not match 1-1)
 
 .markdown-body blockquote>:last-child {
 	margin-bottom: 0
+}
+
+.markdown-body .markdown-alert {
+	padding: 8px 16px;
+	margin-bottom: 16px;
+	border-left: .25em solid var(--md-border-default-color)
+}
+
+.markdown-body .markdown-alert>:last-child {
+	margin-bottom: 0
+}
+
+.markdown-body .markdown-alert-title {
+	display: flex;
+	align-items: center;
+	font-weight: 600;
+	line-height: 1
+}
+
+.markdown-body .markdown-alert-title .octicon {
+	margin-right: 8px;
+	fill: currentColor
+}
+
+.markdown-body .markdown-alert-note {
+	border-left-color: var(--md-accent-emphasis-color)
+}
+
+.markdown-body .markdown-alert-note .markdown-alert-title {
+	color: var(--md-accent-fg-color)
+}
+
+.markdown-body .markdown-alert-tip {
+	border-left-color: var(--md-success-emphasis-color)
+}
+
+.markdown-body .markdown-alert-tip .markdown-alert-title {
+	color: var(--md-success-fg-color)
+}
+
+.markdown-body .markdown-alert-important {
+	border-left-color: var(--md-done-emphasis-color)
+}
+
+.markdown-body .markdown-alert-important .markdown-alert-title {
+	color: var(--md-done-fg-color)
+}
+
+.markdown-body .markdown-alert-warning {
+	border-left-color: var(--md-attention-emphasis-color)
+}
+
+.markdown-body .markdown-alert-warning .markdown-alert-title {
+	color: var(--md-attention-fg-color)
+}
+
+.markdown-body .markdown-alert-caution {
+	border-left-color: var(--md-danger-emphasis-color)
+}
+
+.markdown-body .markdown-alert-caution .markdown-alert-title {
+	color: var(--md-danger-fg-color)
 }
 
 .markdown-body sup>a::before {
@@ -241,6 +305,17 @@ changes from the original, just a note that this will not match 1-1)
 
 .markdown-body li+li {
 	margin-top: .25em
+}
+
+.markdown-body li:has(>input[type=checkbox]),
+.markdown-body li:has(>p>input[type=checkbox]) {
+	list-style-type: none
+}
+
+.markdown-body li>input[type=checkbox],
+.markdown-body li>p>input[type=checkbox] {
+	margin: 0 .2em .25em -1.4em;
+	vertical-align: middle
 }
 
 .markdown-body dl {

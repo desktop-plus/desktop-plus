@@ -8,6 +8,7 @@ import {
 } from '../../models/diff'
 import { WorkingDirectoryFileChange } from '../../models/status'
 import { Repository } from '../../models/repository'
+import { Emoji } from '../../lib/emoji'
 import { Dispatcher } from '../dispatcher'
 import { SeamlessDiffSwitcher } from '../diff/seamless-diff-switcher'
 import { PopupType } from '../../models/popup'
@@ -22,6 +23,9 @@ interface IChangesProps {
   readonly diff: IDiff | null
   readonly dispatcher: Dispatcher
   readonly imageDiffType: ImageDiffType
+
+  /** Map from the emoji shortcut (e.g., :+1:) to the image's local path. */
+  readonly emoji: Map<string, Emoji>
 
   /** Whether a commit is in progress */
   readonly isCommitting: boolean
@@ -153,6 +157,7 @@ export class Changes extends DiffPresentationStateComponent<
         <SeamlessDiffSwitcher
           repository={this.props.repository}
           imageDiffType={this.props.imageDiffType}
+          emoji={this.props.emoji}
           file={this.props.file}
           readOnly={false}
           onIncludeChanged={this.onDiffLineIncludeChanged}

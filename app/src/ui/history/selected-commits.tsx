@@ -232,6 +232,7 @@ export class SelectedCommits extends DiffPresentationStateComponent<
         <SeamlessDiffSwitcher
           repository={this.props.repository}
           imageDiffType={this.props.selectedDiffType}
+          emoji={this.props.emoji}
           file={file}
           diff={diff}
           readOnly={true}

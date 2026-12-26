@@ -3126,6 +3126,7 @@ export class App extends React.Component<IAppProps, IAppState> {
             fileListWidth={pullRequestFilesListWidth}
             hideWhitespaceInDiff={hideWhitespaceInPullRequestDiff}
             imageDiffType={imageDiffType}
+            emoji={this.state.emoji}
             nonLocalCommitSHA={nonLocalCommitSHA}
             pullRequestState={pullRequestState}
             prRecentBaseBranches={prRecentBaseBranches}

@@ -10,6 +10,7 @@ import { StashDiffHeader } from './stash-diff-header'
 import { SeamlessDiffSwitcher } from '../diff/seamless-diff-switcher'
 import { IConstrainedValue } from '../../lib/app-state'
 import { clamp } from '../../lib/clamp'
+import { Emoji } from '../../lib/emoji'
 import { getFolderPathMenuItems } from '../lib/file-tree-folder'
 
 interface IStashDiffViewerProps {
@@ -22,6 +23,9 @@ interface IStashDiffViewerProps {
   /** Diff to be displayed */
   readonly stashedFileDiff: IDiff | null
   readonly imageDiffType: ImageDiffType
+
+  /** Map from the emoji shortcut (e.g., :+1:) to the image's local path. */
+  readonly emoji: Map<string, Emoji>
 
   /** width to use for the files list pane */
   readonly fileListWidth: IConstrainedValue
@@ -129,6 +133,7 @@ export class StashDiffViewer extends React.PureComponent<IStashDiffViewerProps> 
           file={selectedStashedFile}
           diff={stashedFileDiff}
           imageDiffType={imageDiffType}
+          emoji={this.props.emoji}
           hideWhitespaceInDiff={false}
           showDiffCheckMarks={false}
           showSideBySideDiff={this.props.showSideBySideDiff}

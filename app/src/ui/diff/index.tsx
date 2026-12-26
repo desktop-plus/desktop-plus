@@ -1,6 +1,8 @@
 import * as React from 'react'
 
 import { assertNever } from '../../lib/fatal-error'
+import { Emoji } from '../../lib/emoji'
+import { isMarkdownFile } from '../../lib/markdown-file'
 import { encodePathAsUrl } from '../../lib/path'
 
 import { Repository } from '../../models/repository'
@@ -31,6 +33,7 @@ import { BinaryFile } from './binary-file'
 import { SideBySideDiff } from './side-by-side-diff'
 import { IFileContents } from './syntax-highlighting'
 import { SubmoduleDiff } from './submodule-diff'
+import { MarkdownDiff } from './markdown-diff'
 import { Octicon } from '../octicons'
 import * as OcticonSymbol from '../octicons/octicons.generated'
 
@@ -69,6 +72,9 @@ interface IDiffProps {
 
   /** The type of image diff to display. */
   readonly imageDiffType: ImageDiffType
+
+  /** Map from the emoji shortcut (e.g., :+1:) to the image's local path. */
+  readonly emoji: Map<string, Emoji>
 
   /** Hiding whitespace in diff. */
   readonly hideWhitespaceInDiff: boolean
@@ -135,7 +141,7 @@ export class Diff extends React.Component<IDiffProps, IDiffState> {
 
     switch (diff.kind) {
       case DiffType.Text:
-        return this.renderText(diff)
+        return this.renderWithPreview(() => this.renderText(diff))
       case DiffType.Binary:
         return this.renderBinaryFile()
       case DiffType.Submodule:
@@ -143,15 +149,36 @@ export class Diff extends React.Component<IDiffProps, IDiffState> {
       case DiffType.Image:
         return this.renderImage(diff)
       case DiffType.LargeText: {
-        return this.state.forceShowLargeDiff
-          ? this.renderLargeText(diff)
-          : this.renderLargeTextDiff()
+        return this.renderWithPreview(() =>
+          this.state.forceShowLargeDiff
+            ? this.renderLargeText(diff)
+            : this.renderLargeTextDiff()
+        )
       }
       case DiffType.Unrenderable:
         return this.renderUnrenderableDiff()
       default:
         return assertNever(diff, `Unsupported diff type: ${diff}`)
     }
+  }
+
+  /** Adds a preview next to the text diff if the file is a Markdown file. */
+  private renderWithPreview(renderCodeDiff: () => JSX.Element) {
+    const { repository, file, fileContents, emoji } = this.props
+
+    // Conflict markers would be rendered as headings and quotes
+    if (!isMarkdownFile(file.path) || isConflictedFileStatus(file.status)) {
+      return renderCodeDiff()
+    }
+
+    return (
+      <MarkdownDiff
+        repository={repository}
+        fileContents={fileContents}
+        emoji={emoji}
+        renderCodeDiff={renderCodeDiff}
+      />
+    )
   }
 
   private renderImage(imageDiff: IImageDiff) {

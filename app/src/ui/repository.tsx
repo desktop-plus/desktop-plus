@@ -633,6 +633,7 @@ export class RepositoryView extends React.Component<
           selectedStashedFile={selection.selectedStashedFile}
           stashedFileDiff={selection.selectedStashedFileDiff}
           imageDiffType={this.props.imageDiffType}
+          emoji={this.props.emoji}
           fileListWidth={this.props.stashedFilesWidth}
           repository={this.props.repository}
           dispatcher={this.props.dispatcher}
@@ -798,6 +799,7 @@ export class RepositoryView extends React.Component<
             )
           }
           imageDiffType={this.props.imageDiffType}
+          emoji={this.props.emoji}
           hideWhitespaceInDiff={this.props.hideWhitespaceInChangesDiff}
           showSideBySideDiff={this.props.showSideBySideDiff}
           showDiffMinimap={this.props.showDiffMinimap}

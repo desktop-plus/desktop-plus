@@ -3,6 +3,7 @@ import { IConstrainedValue, IPullRequestState } from '../../lib/app-state'
 import { getDotComAPIEndpoint } from '../../lib/api'
 import { Branch } from '../../models/branch'
 import { ImageDiffType } from '../../models/diff'
+import { Emoji } from '../../lib/emoji'
 import { Repository } from '../../models/repository'
 import { DialogFooter, OkCancelButtonGroup, Dialog } from '../dialog'
 import { Dispatcher } from '../dispatcher'
@@ -49,6 +50,9 @@ function getProviderLabel(gitHubRepository: GitHubRepository | null): string {
 interface IOpenPullRequestDialogProps {
   readonly repository: Repository
   readonly dispatcher: Dispatcher
+
+  /** Map from the emoji shortcut (e.g., :+1:) to the image's local path. */
+  readonly emoji: Map<string, Emoji>
 
   /**
    * The IRepositoryState.pullRequestState
@@ -221,6 +225,7 @@ export class OpenPullRequestDialog extends React.Component<IOpenPullRequestDialo
         files={files}
         hideWhitespaceInDiff={hideWhitespaceInDiff}
         imageDiffType={imageDiffType}
+        emoji={this.props.emoji}
         nonLocalCommitSHA={nonLocalCommitSHA}
         selectedFile={file}
         showDiffMinimap={this.props.showDiffMinimap}

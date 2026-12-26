@@ -959,7 +959,7 @@ export async function getBlobImage(
  */
 export async function getWorkingDirectoryImage(
   repository: Repository,
-  file: FileChange
+  file: Pick<FileChange, 'path'>
 ): Promise<Image> {
   const contents = await readFile(Path.join(repository.path, file.path))
   return new Image(

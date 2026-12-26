@@ -25,6 +25,7 @@ import { clamp } from '../../lib/clamp'
 import { getDotComAPIEndpoint } from '../../lib/api'
 import { createCommitURL } from '../../lib/commit-url'
 import { DiffOptions } from '../diff/diff-options'
+import { Emoji } from '../../lib/emoji'
 import { assertNever } from '../../lib/fatal-error'
 import { getForgejoName } from '../../lib/forgejo-name'
 import { GitHubRepository } from '../../models/github-repository'
@@ -44,6 +45,9 @@ interface IPullRequestFilesChangedProps {
 
   /** The type of image diff to display. */
   readonly imageDiffType: ImageDiffType
+
+  /** Map from the emoji shortcut (e.g., :+1:) to the image's local path. */
+  readonly emoji: Map<string, Emoji>
 
   /** Whether we should display side by side diffs. */
   readonly showSideBySideDiff: boolean
@@ -342,6 +346,7 @@ export class PullRequestFilesChanged extends React.Component<
       <SeamlessDiffSwitcher
         repository={repository}
         imageDiffType={imageDiffType}
+        emoji={this.props.emoji}
         file={selectedFile}
         diff={diff}
         readOnly={true}

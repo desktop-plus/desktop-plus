@@ -16,6 +16,7 @@ import {
   ITextDiff,
   ILargeTextDiff,
 } from '../../models/diff'
+import { Emoji } from '../../lib/emoji'
 import { Loading } from '../lib/loading'
 import { getFileContents, IFileContents } from './syntax-highlighting'
 import { getTextDiffWithBottomDummyHunk } from './text-diff-expansion'
@@ -73,6 +74,11 @@ interface ISeamlessDiffSwitcherProps {
   // Used in getDerivedStateFromProps, no-unused-prop-types doesn't know that
   // eslint-disable-next-line react/no-unused-prop-types
   readonly imageDiffType: ImageDiffType
+
+  /** Map from the emoji shortcut (e.g., :+1:) to the image's local path. */
+  // Used in getDerivedStateFromProps, no-unused-prop-types doesn't know that
+  // eslint-disable-next-line react/no-unused-prop-types
+  readonly emoji: Map<string, Emoji>
 
   /** Hiding whitespace in diff. */
   // Used in getDerivedStateFromProps, no-unused-prop-types doesn't know that
@@ -411,6 +417,7 @@ export class SeamlessDiffSwitcher extends React.Component<
     const {
       repository,
       imageDiffType,
+      emoji,
       readOnly,
       hideWhitespaceInDiff,
       showSideBySideDiff,
@@ -443,6 +450,7 @@ export class SeamlessDiffSwitcher extends React.Component<
           <Diff
             repository={repository}
             imageDiffType={imageDiffType}
+            emoji={emoji}
             file={file}
             diff={diff}
             isLoadingDiff={isLoadingDiff}

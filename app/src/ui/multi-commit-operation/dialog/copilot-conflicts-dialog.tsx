@@ -645,6 +645,7 @@ export class CopilotConflictsDialog extends React.Component<
           <CopilotConflictsChanges
             repository={this.props.repository}
             dispatcher={this.props.dispatcher}
+            emoji={this.props.emoji}
             conflictedFiles={conflictedFiles}
             copilotResolutions={this.props.copilotResolutions}
             manualResolutions={this.props.conflictState.manualResolutions}
