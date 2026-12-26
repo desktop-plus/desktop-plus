@@ -53,6 +53,7 @@ import { TitleBar, ZoomInfo, FullScreenInfo } from './window'
 
 import { RepositoriesList } from './repositories-list'
 import { getKnownGroupNames } from './repositories-list'
+import { getRepositoryGroupOrder } from '../lib/stores/repository-group-order'
 import { Resizable } from './resizable'
 import { RepositoryView } from './repository'
 import { RenameBranch } from './rename-branch'
@@ -4253,7 +4254,12 @@ export class App extends React.Component<IAppProps, IAppState> {
       onRemoveRepositoryAlias: onRemoveRepositoryAlias,
       onNewGroupForRepository: onNewGroupForRepository,
       onRemoveRepositoryGroupName: onRemoveRepositoryGroupName,
-      groupNames: getKnownGroupNames(this.state.repositories),
+      groupNames: getKnownGroupNames(
+        this.state.repositories,
+        this.state.accounts,
+        getRepositoryGroupOrder(),
+        this.state.snoozedRepositories
+      ),
       onAssignRepositoryGroupName: onAssignRepositoryGroupName,
       onViewOnGitHub: this.viewOnGitHub,
       onCreateWorktree,

@@ -173,6 +173,61 @@ export function groupRepositories(
   recentRepositories: ReadonlyArray<number>,
   accounts: ReadonlyArray<IAccountIdentity> = []
 ): ReadonlyArray<IFilterListGroup<IRepositoryListItem, RepositoryListGroup>> {
+  const groups = collectRepositoryGroups(
+    repositories,
+    recentRepositories,
+    accounts
+  )
+  return toRepositoryListGroups(groups, localRepositoryStateLookup)
+}
+
+/** Returns the repositories included when grouping the repository list. */
+export function getUnsnoozedRepositories(
+  repositories: ReadonlyArray<Repositoryish>,
+  snoozedRepositories: ReadonlyMap<number, number>
+) {
+  return repositories.filter(
+    r => !(r instanceof Repository && snoozedRepositories.has(r.id))
+  )
+}
+
+/** Returns the custom destinations in repository list order. */
+export function getKnownGroupNames(
+  repositories: ReadonlyArray<Repositoryish>,
+  accounts: ReadonlyArray<IAccountIdentity>,
+  savedOrder: ReadonlyArray<string>,
+  snoozedRepositories: ReadonlyMap<number, number>
+): ReadonlyArray<string> {
+  const visible = getUnsnoozedRepositories(repositories, snoozedRepositories)
+  const groups = Array.from(collectRepositoryGroups(visible, [], accounts))
+    .sort(([xKey, x], [yKey, y]) =>
+      compareRepositoryGroups(xKey, x.group, yKey, y.group)
+    )
+    .map(([, { group, repos }]) => ({ identifier: group, repos }))
+  const names = new Set<string>()
+  const addNames = (repos: ReadonlyArray<Repositoryish>) => {
+    for (const repo of repos) {
+      if (repo instanceof Repository && repo.groupName !== null) {
+        names.add(repo.groupName)
+      }
+    }
+  }
+  // An automatic owner group can share its key with a custom group.
+  for (const { repos } of applyRepositoryGroupOrder(groups, savedOrder)) {
+    addNames(repos)
+  }
+  // Keep destinations used only by snoozed repositories available.
+  if (visible.length !== repositories.length) {
+    addNames(repositories)
+  }
+  return [...names]
+}
+
+function collectRepositoryGroups(
+  repositories: ReadonlyArray<Repositoryish>,
+  recentRepositories: ReadonlyArray<number>,
+  accounts: ReadonlyArray<IAccountIdentity>
+) {
   const includeRecentGroup = repositories.length > recentRepositoriesThreshold
   const recentSet = includeRecentGroup ? new Set(recentRepositories) : undefined
   const groups = new Map<string, RepoGroupItem>()
@@ -197,11 +252,29 @@ export function groupRepositories(
     addToGroup(getGroupForRepository(repo, multiAccountEndpoints), repo)
   }
 
+  return groups
+}
+
+function compareRepositoryGroups(
+  xKey: string,
+  x: RepositoryListGroup,
+  yKey: string,
+  y: RepositoryListGroup
+) {
+  return (
+    compareGroupKeys(getBaseGroupKey(x), getBaseGroupKey(y)) ||
+    compareGroupKeys(xKey, yKey)
+  )
+}
+
+function toRepositoryListGroups(
+  groups: Map<string, RepoGroupItem>,
+  localRepositoryStateLookup: ReadonlyMap<number, ILocalRepositoryState>
+) {
   return Array.from(groups)
     .sort(
       ([xKey, x], [yKey, y]) =>
-        compareGroupKeys(getBaseGroupKey(x.group), getBaseGroupKey(y.group)) ||
-        compareGroupKeys(xKey, yKey)
+        compareRepositoryGroups(xKey, x.group, yKey, y.group)
     )
     .map(([, { group, repos }]) => ({
       identifier: group,

@@ -4,6 +4,8 @@ import * as ReactDOM from 'react-dom'
 import { commitGrammar, RepositoryListItem } from './repository-list-item'
 import {
   groupRepositories,
+  getKnownGroupNames,
+  getUnsnoozedRepositories,
   buildPinnedGroup,
   filterPinnedFromGroups,
   IRepositoryListItem,
@@ -435,15 +437,7 @@ export class RepositoriesList extends React.Component<
    */
   private getSelectedListItem = memoizeOne(findMatchingListItem)
 
-  private getUnsnoozedRepositories = memoizeOne(
-    (
-      repositories: ReadonlyArray<Repositoryish>,
-      snoozedRepositories: ReadonlyMap<number, number>
-    ) =>
-      repositories.filter(
-        r => !(r instanceof Repository && snoozedRepositories.has(r.id))
-      )
-  )
+  private getUnsnoozedRepositories = memoizeOne(getUnsnoozedRepositories)
 
   private getOrderedRepositoryGroups = memoizeOne(applyRepositoryGroupOrder)
 
@@ -1246,7 +1240,12 @@ export class RepositoriesList extends React.Component<
       onRemoveRepositoryAlias: this.onRemoveRepositoryAlias,
       onNewGroupForRepository: this.onNewGroupForRepository,
       onRemoveRepositoryGroupName: this.onRemoveRepositoryGroupName,
-      groupNames: getKnownGroupNames(this.props.repositories),
+      groupNames: getKnownGroupNames(
+        this.props.repositories,
+        this.props.accounts,
+        getRepositoryGroupOrder(),
+        this.props.snoozedRepositories
+      ),
       onAssignRepositoryGroupName: this.onAssignRepositoryGroupName,
       onViewOnGitHub: this.props.onViewOnGitHub,
       onCreateWorktree: this.onCreateWorktree,
@@ -1710,23 +1709,6 @@ export class RepositoriesList extends React.Component<
     }
     this.setState({ pinnedRepositoriesIds: getPinnedRepositories() })
   }
-}
-
-/** Collects the sorted, de-duplicated custom group names currently in use */
-export function getKnownGroupNames(
-  repositories: ReadonlyArray<Repositoryish>
-): ReadonlyArray<string> {
-  const groupNames = new Set<string>()
-
-  for (const repository of repositories) {
-    if (repository instanceof Repository && repository.groupName !== null) {
-      groupNames.add(repository.groupName)
-    }
-  }
-
-  return [...groupNames.values()].sort((x, y) =>
-    x.toLowerCase().localeCompare(y.toLowerCase())
-  )
 }
 
 function areStringArraysEqual(
