@@ -25,3 +25,5 @@ Upstream:
 - [#359] **macOS:** Fix capitalization of group deletion dialog checkbox. Thanks @3vorp!
 
 - [#363] "Move to Group" submenu groups (in the repository list context menu) are now ordered correctly.
+
+- [#368] **macOS:** Fix incorrect name for "Repository Settings..." menu item in the "Desktop Plus" menu.

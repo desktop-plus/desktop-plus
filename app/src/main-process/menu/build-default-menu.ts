@@ -90,7 +90,7 @@ export function buildDefaultMenuTemplate({
           click: emit('show-preferences'),
         },
         {
-          label: 'Repository Options…',
+          label: 'Repository Settings…',
           id: 'repository-preferences',
           accelerator: 'CmdOrCtrl+Shift+,',
           click: emit('show-repository-preferences'),
