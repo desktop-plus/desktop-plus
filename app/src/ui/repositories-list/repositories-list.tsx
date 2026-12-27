@@ -366,17 +366,6 @@ class RepositoryGroupHeader extends React.Component<IRepositoryGroupHeaderProps>
 }
 
 /**
- * Returns the user-given name of a group, or null if the group wasn't named by
- * the user. Pins and recents can contain repositories of other groups so they
- * never count as custom groups.
- */
-function getCustomGroupName(group: RepositoryListGroup) {
-  return group.kind !== 'pins' && group.kind !== 'recent'
-    ? group.displayName
-    : null
-}
-
-/**
  * Maps the key of every rendered group to the repositories it contains.
  */
 function getGroupRepositories(
@@ -944,8 +933,8 @@ export class RepositoriesList extends React.Component<
     this.setState({ groupOrder: [] })
   }
 
-  /** The repositories that "Pull all" in the given group applies to. */
-  private getPullableGroupRepositories(
+  /** Distinct members before search filtering and collapsing. */
+  private getRenderedGroupRepositories(
     group: RepositoryListGroup
   ): ReadonlyArray<Repository> {
     return this.renderedGroupRepositories.get(getGroupKey(group)) ?? []
@@ -994,7 +983,7 @@ export class RepositoriesList extends React.Component<
     const canToggle = this.canToggleCollapsedGroups()
     const { collapsedGroups } = this.state
     const label = this.getGroupLabel(group)
-    const items: ReadonlyArray<IMenuItem> = [
+    const items: IMenuItem[] = [
       {
         label: collapsed
           ? __DARWIN__
@@ -1030,32 +1019,54 @@ export class RepositoriesList extends React.Component<
       },
     ]
 
-    // Pins and recents aren't real groups, so they can't be turned into one
-    const isCustomizable = group.kind !== 'pins' && group.kind !== 'recent'
-    const editItems: ReadonlyArray<IMenuItem> = isCustomizable
-      ? [
-          { type: 'separator' },
-          {
-            label: __DARWIN__ ? 'Edit Group' : 'Edit group',
-            action: () => this.onEditGroup(group),
-          },
-        ]
-      : []
+    if (group.kind !== 'pins' && group.kind !== 'recent') {
+      // A shared heading represents the custom group regardless of row order.
+      const members = this.getRenderedGroupRepositories(group)
+      const customName =
+        group.displayName ??
+        members.find(r => r.groupName !== null)?.groupName ??
+        null
+      items.push(
+        { type: 'separator' },
+        {
+          label: __DARWIN__ ? 'Edit Group' : 'Edit group',
+          action: () => this.onEditGroup(group, customName),
+        }
+      )
 
-    const groupName = getCustomGroupName(group)
-    const deleteItems: ReadonlyArray<IMenuItem> =
-      groupName === null
-        ? []
-        : [
-            {
-              label: __DARWIN__
-                ? `Delete Group "${groupName}"`
-                : `Delete group "${groupName}"`,
-              action: () => this.onDeleteGroup(groupName),
-            },
-          ]
+      if (members.length > 0) {
+        items.push({
+          label: __DARWIN__ ? 'Delete Group' : 'Delete group',
+          action: () => this.onDeleteGroup(label, customName, members),
+        })
+      }
+    }
 
-    showContextualMenu([...items, ...editItems, ...deleteItems])
+    showContextualMenu(items)
+  }
+
+  private onDeleteGroup(
+    label: string,
+    customName: string | null,
+    members: ReadonlyArray<Repository>
+  ) {
+    const repositories =
+      customName === null
+        ? members
+        : this.props.repositories.filter(
+            (r): r is Repository =>
+              r instanceof Repository && r.groupName === customName
+          )
+    if (repositories.length === 0) {
+      return
+    }
+
+    this.props.dispatcher.showPopup({
+      type: PopupType.DeleteRepositoryGroup,
+      kind: customName === null ? 'automatic' : 'custom',
+      groupName: customName ?? label,
+      repositories,
+    })
   }
 
   private getGroupOrderMenuItems(
@@ -1093,7 +1104,10 @@ export class RepositoriesList extends React.Component<
     ]
   }
 
-  private onEditGroup = (group: RepositoryListGroup) => {
+  private onEditGroup = (
+    group: RepositoryListGroup,
+    customName: string | null
+  ) => {
     const repositories = this.props.repositories.filter(
       (r): r is Repository => r instanceof Repository
     )
@@ -1104,10 +1118,11 @@ export class RepositoriesList extends React.Component<
       this.props.accounts
     )
     const preselectedRepositoryIds = repositories
-      .filter(
-        r =>
-          getGroupKey(getGroupForRepository(r, multiAccountEndpoints)) ===
-          groupKey
+      .filter(r =>
+        customName !== null
+          ? r.groupName === customName
+          : getGroupKey(getGroupForRepository(r, multiAccountEndpoints)) ===
+            groupKey
       )
       .map(r => r.id)
 
@@ -1116,25 +1131,12 @@ export class RepositoriesList extends React.Component<
       repositories,
       preselectedRepositoryIds,
       // Editing an automatic group creates a new custom group out of it
-      editedGroupName: getCustomGroupName(group) ?? undefined,
-    })
-  }
-
-  private onDeleteGroup = (groupName: string) => {
-    const repositories = this.props.repositories.filter(
-      (r): r is Repository =>
-        r instanceof Repository && r.groupName === groupName
-    )
-
-    this.props.dispatcher.showPopup({
-      type: PopupType.DeleteRepositoryGroup,
-      groupName,
-      repositories,
+      editedGroupName: customName ?? undefined,
     })
   }
 
   private onPullAllInGroup = async (group: RepositoryListGroup) => {
-    const repositories = this.getPullableGroupRepositories(group)
+    const repositories = this.getRenderedGroupRepositories(group)
 
     if (repositories.length === 0) {
       return

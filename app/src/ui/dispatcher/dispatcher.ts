@@ -262,6 +262,28 @@ export class Dispatcher {
     return this.appStore._removeRepository(repository, moveToTrash)
   }
 
+  /** Remove a group of repositories, optionally trashing each local folder. */
+  public async removeRepositories(
+    removals: ReadonlyArray<{
+      readonly repository: Repository
+      readonly moveToTrash: boolean
+    }>
+  ): Promise<void> {
+    const results = await Promise.allSettled(
+      removals.map(({ repository, moveToTrash }) =>
+        this.removeRepository(repository, moveToTrash)
+      )
+    )
+    for (const result of results) {
+      if (result.status === 'rejected') {
+        const error = result.reason
+        await this.postError(
+          error instanceof Error ? error : new Error(String(error))
+        )
+      }
+    }
+  }
+
   /** Update the repository's `missing` flag. */
   public async updateRepositoryMissing(
     repository: Repository,

@@ -176,6 +176,7 @@ import { ChangeRepositoryAlias } from './change-repository-alias/change-reposito
 import { SnoozeRepository } from './snooze-repository/snooze-repository-dialog'
 import { SnoozedRepositoriesDialog } from './snoozed-repositories/snoozed-repositories-dialog'
 import { CreateRepositoryGroup } from './create-repository-group/create-repository-group-dialog'
+import { DeleteAutomaticRepositoryGroup } from './delete-repository-group/delete-automatic-repository-group-dialog'
 import { DeleteRepositoryGroup } from './delete-repository-group/delete-repository-group-dialog'
 import { ThankYou } from './thank-you'
 import {
@@ -2719,8 +2720,12 @@ export class App extends React.Component<IAppProps, IAppState> {
         )
       }
       case PopupType.DeleteRepositoryGroup: {
+        const DeleteGroup =
+          popup.kind === 'automatic'
+            ? DeleteAutomaticRepositoryGroup
+            : DeleteRepositoryGroup
         return (
-          <DeleteRepositoryGroup
+          <DeleteGroup
             dispatcher={this.props.dispatcher}
             groupName={popup.groupName}
             repositories={popup.repositories}

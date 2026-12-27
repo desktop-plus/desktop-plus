@@ -419,6 +419,7 @@ export type PopupDetail =
     }
   | {
       type: PopupType.DeleteRepositoryGroup
+      kind: 'custom' | 'automatic'
       groupName: string
       repositories: ReadonlyArray<Repository>
     }
