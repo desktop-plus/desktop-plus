@@ -13,6 +13,15 @@ Upstream:
 
 - [#357] You can now resize the commit message box. Simply click on the edge above the commit title and drag up or down.
 
+- [#365] When using the commit graph view mode in the History tab, you can now resize the branch/tag list. Simply click on the edge and drag up or down.
+
+- [#358] Allow removing automatic repository groups. You can pick whether to keep the local folders or move them to the trash.
+
+
 ## Fixes:
 
-- [#355] Restored support for older x86 CPUs.
+- [#355] **Linux:** Restored support for older x86 CPUs.
+
+- [#359] **macOS:** Fix capitalization of group deletion dialog checkbox. Thanks @3vorp!
+
+- [#363] "Move to Group" submenu groups (in the repository list context menu) are now ordered correctly.
