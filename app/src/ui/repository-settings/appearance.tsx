@@ -5,6 +5,7 @@ import { Row } from '../lib/row'
 import { TextBox } from '../lib/text-box'
 import { GridRadioGroup } from '../lib/grid-radio-group'
 import { Octicon, OcticonSymbol, iconForRepository } from '../octicons'
+import * as octicons from '../octicons/octicons.generated'
 import {
   getRepositoryIconColorCss,
   getRepositoryIconColorStyle,
@@ -46,11 +47,25 @@ interface IAppearanceProps {
   readonly onIconChanged: (icon: string | null) => void
 }
 
+interface IAppearanceState {
+  search: string
+}
+
 /** The repository settings tab for the repository alias, icon and color. */
-export class Appearance extends React.Component<IAppearanceProps> {
+export class Appearance extends React.Component<
+  IAppearanceProps,
+  IAppearanceState
+> {
+  constructor(props: IAppearanceProps) {
+    super(props)
+    this.state = { search: '' }
+  }
   public render() {
     const { repository, icon } = this.props
     const alias = this.props.alias.trim()
+    const shownIcons = IconKeys.filter(icon =>
+      getLabel(icon).toLowerCase().includes(this.state.search.toLowerCase())
+    )
 
     return (
       <DialogContent className="appearance-tab">
@@ -75,16 +90,30 @@ export class Appearance extends React.Component<IAppearanceProps> {
         {this.renderColorPicker()}
         <div className="appearance-section">
           <h2 id="repository-icon-heading">Icon</h2>
-          <GridRadioGroup
-            ariaLabelledBy="repository-icon-heading"
-            keys={IconKeys}
-            selectedKey={
-              getRepositoryIconSymbol(icon) === null ? DefaultKey : icon
-            }
-            onSelectionChanged={this.onIconSelected}
-            getItemLabel={getLabel}
-            renderItem={this.renderIconOption}
-          />
+          <div className="repository-icon-search">
+            <TextBox
+              prefixedIcon={octicons.search}
+              displayClearButton={true}
+              placeholder="Filter Icons"
+              className="filter-list-filter-field"
+              value={this.state.search}
+              onValueChanged={search => this.setState({ search })}
+            />
+          </div>
+          {shownIcons.length ? (
+            <GridRadioGroup
+              ariaLabelledBy="repository-icon-heading"
+              keys={shownIcons}
+              selectedKey={
+                getRepositoryIconSymbol(icon) === null ? DefaultKey : icon
+              }
+              onSelectionChanged={this.onIconSelected}
+              getItemLabel={getLabel}
+              renderItem={this.renderIconOption}
+            />
+          ) : (
+            <span className="repository-icons-empty">No results found</span>
+          )}
         </div>
       </DialogContent>
     )
