@@ -171,9 +171,7 @@ jobs:
 
   build:
     name: ${{ matrix.friendlyName }} ${{ matrix.arch }}
-    runs-on:
-      ${{ matrix.os == 'macos-15' && startsWith(github.ref, 'refs/tags/') &&
-      'blacksmith-6vcpu-macos-15' || matrix.os }}
+    runs-on: ${{ matrix.os }}
     needs: compute_version
     permissions:
       contents: read
@@ -181,10 +179,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, windows-2022, ubuntu-24.04]
+        os: [&macos-runner "${{ startsWith(github.ref, 'refs/tags/') && 'blacksmith-6vcpu-macos-15' || 'macos-15' }}", windows-2022, ubuntu-24.04]
         arch: [x64, arm64]
         include:
-          - os: macos-15
+          - os: *macos-runner
             friendlyName: macOS
           - os: windows-2022
             friendlyName: Windows
@@ -349,11 +347,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15
+          - os: *macos-runner
             friendlyName: macOS
             arch: arm64
             shard: '1/2'
-          - os: macos-15
+          - os: *macos-runner
             friendlyName: macOS
             arch: arm64
             shard: '2/2'

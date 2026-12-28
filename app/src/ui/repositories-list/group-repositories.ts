@@ -272,9 +272,8 @@ function toRepositoryListGroups(
   localRepositoryStateLookup: ReadonlyMap<number, ILocalRepositoryState>
 ) {
   return Array.from(groups)
-    .sort(
-      ([xKey, x], [yKey, y]) =>
-        compareRepositoryGroups(xKey, x.group, yKey, y.group)
+    .sort(([xKey, x], [yKey, y]) =>
+      compareRepositoryGroups(xKey, x.group, yKey, y.group)
     )
     .map(([, { group, repos }]) => ({
       identifier: group,
