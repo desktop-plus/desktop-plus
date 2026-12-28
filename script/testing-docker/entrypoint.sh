@@ -6,8 +6,12 @@ set -e
 cd /app
 
 npm run test:setup
-npm run test:unit
-npm run test:script
+if [[ $# -gt 0 ]]; then
+  npm test -- "$@"
+else
+  npm run test:unit
+  npm run test:script
+fi
 
 echo '-------------------'
 echo 'All tests passed 🎉'

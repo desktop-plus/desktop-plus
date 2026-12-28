@@ -110,6 +110,9 @@ npm run build:dev
 ```bash
 # Run all tests
 npm run test:docker
+
+# Run selected test files or directories
+npm run test:docker -- app/test/unit/ui/clone-repository-test.tsx
 ```
 
 **Test Conventions**:

@@ -344,6 +344,12 @@ After installing the dependencies with `npm`, make sure you have Docker installe
 npm run test:docker
 ```
 
+To run a subset, pass one or more test files or directories relative to the repository root after `--`.
+
+```bash
+npm run test:docker -- app/test/unit/ui/clone-repository-test.tsx
+```
+
 ## Why this fork?
 
 First, because [shiftkey's fork](https://github.com/shiftkey/desktop) is currently unmaintained (the last commit was in February 2025), so all Linux users are no longer getting the latest features and fixes from the official GitHub Desktop repository.

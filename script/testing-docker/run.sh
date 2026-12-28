@@ -18,4 +18,4 @@ if [[ -f "$repo_root/.git" ]]; then
   extra_mounts+=(-v "$git_common_dir:$git_common_dir:ro")
 fi
 
-docker run --rm -v "$repo_root:/app" "${extra_mounts[@]}" $IMAGE_NAME
+docker run --rm -v "$repo_root:/app" "${extra_mounts[@]}" "$IMAGE_NAME" "$@"
