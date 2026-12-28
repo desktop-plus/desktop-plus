@@ -179,15 +179,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [&macos-runner "${{ startsWith(github.ref, 'refs/tags/') && 'blacksmith-6vcpu-macos-15' || 'macos-15' }}", windows-2022, ubuntu-24.04]
-        arch: [x64, arm64]
         include:
-          - os: *macos-runner
+          - os:
+              &macos-runner "${{ startsWith(github.ref, 'refs/tags/') &&
+              'blacksmith-6vcpu-macos-15' || 'macos-15' }}"
             friendlyName: macOS
           - os: windows-2022
             friendlyName: Windows
           - os: ubuntu-24.04
             friendlyName: Linux
+        os: [*macos-runner, windows-2022, ubuntu-24.04]
+        arch: [x64, arm64]
     timeout-minutes: 60
     environment: ${{ inputs.environment }}
     env:
