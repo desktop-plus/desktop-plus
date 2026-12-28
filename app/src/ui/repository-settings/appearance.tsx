@@ -11,24 +11,12 @@ import {
   getRepositoryIconColorStyle,
   getRepositoryIconSymbol,
   RepositoryIconColors,
-  RepositoryIcons,
 } from '../octicons/repository-icon'
+import { DefaultKey, filterIconKeys, getLabel } from './icon-search'
 import { Repository } from '../../models/repository'
 
-const DefaultKey = 'default'
 const ColorKeys = [DefaultKey, ...RepositoryIconColors]
-const IconKeys = [DefaultKey, ...RepositoryIcons]
-
 const DefaultCustomColor = '#808080'
-
-/** Turns a color or icon key into a label, e.g. 'repoForked' into 'Repo forked'. */
-function getLabel(key: string) {
-  const words = key
-    .replace(/_+$/, '')
-    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-    .toLowerCase()
-  return words.charAt(0).toUpperCase() + words.slice(1)
-}
 
 interface IAppearanceProps {
   readonly repository: Repository
@@ -48,7 +36,7 @@ interface IAppearanceProps {
 }
 
 interface IAppearanceState {
-  search: string
+  readonly search: string
 }
 
 /** The repository settings tab for the repository alias, icon and color. */
@@ -56,16 +44,22 @@ export class Appearance extends React.Component<
   IAppearanceProps,
   IAppearanceState
 > {
-  constructor(props: IAppearanceProps) {
-    super(props)
-    this.state = { search: '' }
+  public state: IAppearanceState = { search: '' }
+
+  private onSearchChanged = (search: string) => {
+    this.setState({ search })
   }
+
+  private onSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+      event.preventDefault()
+    }
+  }
+
   public render() {
     const { repository, icon } = this.props
     const alias = this.props.alias.trim()
-    const shownIcons = IconKeys.filter(icon =>
-      getLabel(icon).toLowerCase().includes(this.state.search.toLowerCase())
-    )
+    const shownIcons = filterIconKeys(this.state.search)
 
     return (
       <DialogContent className="appearance-tab">
@@ -90,16 +84,17 @@ export class Appearance extends React.Component<
         {this.renderColorPicker()}
         <div className="appearance-section">
           <h2 id="repository-icon-heading">Icon</h2>
-          <div className="repository-icon-search">
+          <Row>
             <TextBox
               prefixedIcon={octicons.search}
-              displayClearButton={true}
-              placeholder="Filter Icons"
-              className="filter-list-filter-field"
+              type="search"
+              placeholder="Filter icons"
+              ariaLabel="Filter icons"
+              onKeyDown={this.onSearchKeyDown}
               value={this.state.search}
-              onValueChanged={search => this.setState({ search })}
+              onValueChanged={this.onSearchChanged}
             />
-          </div>
+          </Row>
           {shownIcons.length ? (
             <GridRadioGroup
               ariaLabelledBy="repository-icon-heading"
@@ -112,7 +107,9 @@ export class Appearance extends React.Component<
               renderItem={this.renderIconOption}
             />
           ) : (
-            <span className="repository-icons-empty">No results found</span>
+            <span role="status" className="repository-icons-empty">
+              No results found
+            </span>
           )}
         </div>
       </DialogContent>

@@ -21,7 +21,7 @@ export const RepositoryIconColors: ReadonlyArray<string> = [
 ]
 
 /** The octicons that can be chosen as a custom repository icon. */
-export const RepositoryIcons: ReadonlyArray<keyof typeof octicons> = [
+export const RepositoryIcons = [
   'repo',
   'repoForked',
   'lock',
@@ -117,7 +117,7 @@ export const RepositoryIcons: ReadonlyArray<keyof typeof octicons> = [
   'thumbsup',
   'commentDiscussion',
   'verified',
-]
+] as const
 
 /**
  * Resolve a stored icon name to its octicon, or null if it isn't offered.
@@ -127,7 +127,7 @@ export function getRepositoryIconSymbol(
 ): OcticonSymbol | null {
   return name !== null &&
     (RepositoryIcons as ReadonlyArray<string>).includes(name)
-    ? octicons[name as keyof typeof octicons]
+    ? octicons[name as typeof RepositoryIcons[number]]
     : null
 }
 
