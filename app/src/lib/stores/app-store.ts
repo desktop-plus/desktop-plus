@@ -7842,9 +7842,13 @@ export class AppStore extends TypedBaseStore<IAppState> {
     await Promise.all(
       nonMissingRepos.map(repository =>
         this.withRepoInfoInError('Error pulling', repository, async () => {
-          // The cached tip of a repository that isn't the selected one can be stale, refresh first.
-          await this.gitStoreCache.get(repository).loadStatus()
-          await this._pull(repository)
+          // Both the tip and remotes can be stale for unselected repositories.
+          const gitStore = this.gitStoreCache.get(repository)
+          await gitStore.loadStatus()
+          await gitStore.loadRemotes()
+          if (gitStore.currentRemote !== null) {
+            await this._pull(repository)
+          }
         })
       )
     )
