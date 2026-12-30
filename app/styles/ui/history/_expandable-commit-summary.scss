@@ -1,10 +1,25 @@
 @import '../../mixins';
 
 #expandable-commit-summary {
+  position: relative;
+
   display: flex;
   flex-direction: column;
   min-height: 0;
   border-bottom: var(--base-border);
+
+  #resizable-commit-description {
+    position: static;
+    min-height: 0;
+
+    &[data-resized] .ecs-description-scroll-view {
+      max-height: none;
+    }
+  }
+
+  &.expanded #resizable-commit-description > .vertical-resize-handle {
+    display: none;
+  }
 
   .beneath-summary {
     overflow-y: auto;

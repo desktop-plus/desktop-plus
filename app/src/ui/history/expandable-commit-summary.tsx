@@ -21,6 +21,30 @@ import { Avatar } from '../lib/avatar'
 import { CopyButton } from '../copy-button'
 import { Account } from '../../models/account'
 import { Emoji } from '../../lib/emoji'
+import { VerticalResizable } from '../resizable'
+
+function ResizableCommitDescription(props: {
+  readonly isExpanded: boolean
+  readonly children: React.ReactNode
+}) {
+  const [height, setHeight] = React.useState<number>()
+  const resetHeight = React.useCallback(() => setHeight(undefined), [])
+
+  return (
+    <VerticalResizable
+      id="resizable-commit-description"
+      description="commit description"
+      edge="bottom"
+      maxHeightOnly={true}
+      minimumHeight={35}
+      height={props.isExpanded ? undefined : height}
+      onResize={setHeight}
+      onReset={resetHeight}
+    >
+      {props.children}
+    </VerticalResizable>
+  )
+}
 
 interface IExpandableCommitSummaryProps {
   readonly repository: Repository
@@ -306,19 +330,24 @@ export class ExpandableCommitSummary extends React.Component<
     })
 
     return (
-      <div className={className}>
-        <div
-          className="ecs-description-scroll-view"
-          ref={this.onDescriptionScrollViewRef}
-        >
-          <RichText
-            className="ecs-description-text selectable"
-            emoji={this.props.emoji}
-            repository={this.props.repository}
-            text={this.state.body}
-          />
+      <ResizableCommitDescription
+        key={this.props.selectedCommits[0].sha}
+        isExpanded={this.props.isExpanded}
+      >
+        <div className={className}>
+          <div
+            className="ecs-description-scroll-view"
+            ref={this.onDescriptionScrollViewRef}
+          >
+            <RichText
+              className="ecs-description-text selectable"
+              emoji={this.props.emoji}
+              repository={this.props.repository}
+              text={this.state.body}
+            />
+          </div>
         </div>
-      </div>
+      </ResizableCommitDescription>
     )
   }
 
