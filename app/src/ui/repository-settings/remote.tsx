@@ -45,9 +45,11 @@ export class Remote extends React.Component<IRemoteProps, {}> {
           />
         </div>
         <div className="config-row">
-          <p>Override the remote's default branch</p>
           <TextBox
             placeholder="Default branch"
+            label={
+              __DARWIN__ ? 'Default Branch Override' : 'Default branch override'
+            }
             value={defaultBranch}
             onValueChanged={this.props.onDefaultBranchChanged}
           />
