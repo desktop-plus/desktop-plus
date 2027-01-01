@@ -1,5 +1,6 @@
 import * as React from 'react'
 
+import { RepositoryIconColorPicker } from '../repository-settings/repository-icon-color-picker'
 import { Dispatcher } from '../dispatcher'
 import { nameOf, Repository } from '../../models/repository'
 import { Dialog, DialogContent, DialogFooter } from '../dialog'
@@ -9,6 +10,8 @@ import { Checkbox, CheckboxValue } from '../lib/checkbox'
 import { HighlightText } from '../lib/highlight-text'
 import { match } from '../../lib/fuzzy-find'
 import { AriaLiveContainer } from '../accessibility/aria-live-container'
+import { Octicon, iconForRepository } from '../octicons'
+import { getCustomRepositoryIconProps } from '../octicons/repository-icon'
 import * as octicons from '../octicons/octicons.generated'
 import { getGroupKey } from '../repositories-list/group-repositories'
 import { renameRepositoryGroupInOrder } from '../../lib/stores/repository-group-order'
@@ -39,6 +42,8 @@ interface ICreateRepositoryGroupState {
   readonly groupName: string
   readonly selectedRepositoryIds: ReadonlySet<number>
   readonly filterText: string
+  /** Undefined preserves each repository's color, null restores the default. */
+  readonly pendingIconColor?: string | null
 }
 
 interface IFilteredRepository {
@@ -65,6 +70,10 @@ export class CreateRepositoryGroup extends React.Component<
   public render() {
     const isEditing = this.props.editedGroupName !== undefined
 
+    const commonColor = this.getCommonIconColor()
+    const { pendingIconColor } = this.state
+    const mixed = commonColor === undefined
+
     return (
       <Dialog
         id="create-repository-group"
@@ -77,47 +86,38 @@ export class CreateRepositoryGroup extends React.Component<
             ? 'New Group'
             : 'New group'
         }
-        ariaDescribedBy="create-repository-group-description"
         onDismissed={this.props.onDismissed}
         onSubmit={this.createGroup}
       >
         <DialogContent>
-          <p id="create-repository-group-description">
-            {isEditing ? (
-              <>
-                Choose a name for the group and select which repositories belong
-                to it. Repositories you deselect will go back to their automatic
-                group.
-              </>
-            ) : (
-              <>
-                Choose a name for the new group and select which repositories to
-                add to it. You can change this later from each repository's
-                context menu.
-              </>
-            )}
-          </p>
-          <p>
-            <TextBox
-              ariaLabel="Group name"
-              placeholder="Group name"
-              value={this.state.groupName}
-              onValueChanged={this.onGroupNameChanged}
-              autoFocus={true}
-            />
-          </p>
-          <p>
-            <TextBox
-              type="search"
-              placeholder="Filter"
-              ariaLabel="Filter repositories"
-              prefixedIcon={octicons.search}
-              value={this.state.filterText}
-              onValueChanged={this.onFilterTextChanged}
-              onKeyDown={this.onFilterKeyDown}
-            />
-          </p>
+          <TextBox
+            label="Group name"
+            value={this.state.groupName}
+            onValueChanged={this.onGroupNameChanged}
+            autoFocus={true}
+          />
+          <TextBox
+            label="Repositories"
+            type="search"
+            placeholder="Filter your cloned repositories"
+            prefixedIcon={octicons.search}
+            value={this.state.filterText}
+            onValueChanged={this.onFilterTextChanged}
+            onKeyDown={this.onFilterKeyDown}
+          />
           {this.renderRepositoryList()}
+          <RepositoryIconColorPicker
+            heading={
+              __DARWIN__
+                ? 'Set Color for All Repositories'
+                : 'Set color for all repositories'
+            }
+            iconColor={
+              pendingIconColor === undefined ? commonColor : pendingIconColor
+            }
+            onMixedSelected={mixed ? this.onMixedSelected : undefined}
+            onIconColorChanged={this.onIconColorChanged}
+          />
         </DialogContent>
 
         <DialogFooter>
@@ -141,6 +141,23 @@ export class CreateRepositoryGroup extends React.Component<
     )
   }
 
+  private getCommonIconColor() {
+    const { selectedRepositoryIds } = this.state
+    const selected = this.props.repositories.filter(r =>
+      selectedRepositoryIds.has(r.id)
+    )
+    const color = selected[0]?.iconColor ?? null
+    return selected.every(r => r.iconColor === color) ? color : undefined
+  }
+
+  private onMixedSelected = () => {
+    this.setState({ pendingIconColor: undefined })
+  }
+
+  private onIconColorChanged = (iconColor: string | null) => {
+    this.setState({ pendingIconColor: iconColor })
+  }
+
   private renderRepositoryList() {
     const repositories = this.sortRepositories(this.getFilteredRepositories())
     const resultCount = `${repositories.length} ${
@@ -153,19 +170,19 @@ export class CreateRepositoryGroup extends React.Component<
           message={resultCount}
           trackedUserInput={this.state.filterText}
         />
-        {repositories.length === 0 ? (
-          <div className="no-repositories">
-            No repositories match your filter.
-          </div>
-        ) : (
-          <div
-            className="repository-list-selector"
-            role="group"
-            aria-label="Repositories to add to the group"
-          >
-            {repositories.map(this.renderRepositoryCheckbox)}
-          </div>
-        )}
+        <div
+          className="repository-list-selector"
+          role="group"
+          aria-label="Repositories to add to the group"
+        >
+          {repositories.length === 0 ? (
+            <div className="no-repositories">
+              No repositories match your filter.
+            </div>
+          ) : (
+            repositories.map(this.renderRepositoryCheckbox)
+          )}
+        </div>
       </>
     )
   }
@@ -216,7 +233,17 @@ export class CreateRepositoryGroup extends React.Component<
       <Checkbox
         key={repository.id}
         label={
-          <HighlightText text={displayNameOf(repository)} highlight={matches} />
+          <>
+            <Octicon
+              className="repository-icon"
+              symbol={iconForRepository(repository)}
+              {...getCustomRepositoryIconProps(repository)}
+            />
+            <HighlightText
+              text={displayNameOf(repository)}
+              highlight={matches}
+            />
+          </>
         }
         value={isSelected ? CheckboxValue.On : CheckboxValue.Off}
         onChange={this.onRepositoryCheckboxChange(repository.id)}
@@ -263,7 +290,8 @@ export class CreateRepositoryGroup extends React.Component<
 
     await dispatcher.changeRepositoriesGroupName(
       selectedRepositories,
-      groupName
+      groupName,
+      this.state.pendingIconColor
     )
 
     // The repositories list only learns about the renamed repositories after

@@ -7246,11 +7246,13 @@ export class AppStore extends TypedBaseStore<IAppState> {
   /** This shouldn't be called directly. See `Dispatcher`. */
   public async _changeRepositoriesGroupName(
     repositories: ReadonlyArray<Repository>,
-    newGroupName: string | null
+    newGroupName: string | null,
+    iconColor?: string | null
   ): Promise<void> {
     return this.repositoriesStore.updateRepositoryGroupName(
       repositories,
-      newGroupName
+      newGroupName,
+      iconColor
     )
   }
 

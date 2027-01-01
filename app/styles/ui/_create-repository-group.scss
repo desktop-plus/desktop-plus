@@ -1,20 +1,51 @@
 #create-repository-group {
-  .no-repositories {
-    color: var(--text-secondary-color);
+  width: 500px;
+
+  .dialog-content {
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+  }
+
+  .display-prefixed-icon {
+    margin-top: var(--spacing-double);
+
+    .prefixed-icon {
+      top: auto;
+      bottom: calc(var(--text-field-height) / 2);
+      transform: translateY(50%);
+      pointer-events: none;
+    }
   }
 
   .repository-list-selector {
-    max-height: 220px;
+    height: clamp(100px, calc(100vh - 480px), 320px);
+    margin: var(--spacing) calc(-1 * var(--spacing-double)) 0;
+    padding: var(--spacing-half) var(--spacing-double);
+    border-bottom: var(--base-border);
     overflow-y: auto;
 
-    .checkbox-component {
-      display: block;
-      margin-bottom: var(--spacing);
+    .no-repositories {
+      padding: var(--spacing-double);
+      color: var(--text-secondary-color);
+      text-align: center;
+    }
 
-      label {
-        position: relative;
-        top: -2px;
+    label {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing);
+      min-width: 0;
+      flex: 1;
+      padding: var(--spacing-half);
+
+      > span {
+        @include ellipsis;
       }
+    }
+
+    .repository-icon {
+      flex-shrink: 0;
+      color: var(--repository-icon-color, currentColor);
     }
   }
 }

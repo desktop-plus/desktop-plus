@@ -1113,11 +1113,13 @@ export class Dispatcher {
    */
   public changeRepositoriesGroupName(
     repositories: ReadonlyArray<Repository>,
-    newGroupName: string | null
+    newGroupName: string | null,
+    iconColor?: string | null
   ): Promise<void> {
     return this.appStore._changeRepositoriesGroupName(
       repositories,
-      newGroupName
+      newGroupName,
+      iconColor
     )
   }
 

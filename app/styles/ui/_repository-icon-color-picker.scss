@@ -1,0 +1,91 @@
+.repository-icon-color-picker {
+  margin-top: var(--spacing-double);
+}
+
+#repository-settings .appearance-tab,
+.repository-icon-color-picker {
+  .grid-radio-group,
+  .color-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-half);
+  }
+
+  .color-picker .grid-radio-group {
+    display: contents;
+  }
+
+  .mixed-color,
+  .grid-radio-item,
+  .custom-color {
+    display: flex;
+    align-items: center;
+    height: 28px;
+    margin: 0;
+    color: var(--text-color);
+    background: transparent;
+    border: var(--base-border);
+    border-radius: var(--border-radius);
+    cursor: pointer;
+
+    &.selected {
+      border-color: var(--box-selected-active-background-color);
+      box-shadow: 0 0 0 1px var(--box-selected-active-background-color);
+    }
+  }
+
+  .grid-radio-item {
+    width: 28px;
+    padding: 0;
+  }
+
+  .mixed-color {
+    padding: 0 var(--spacing);
+  }
+
+  .mixed-color,
+  .grid-radio-item {
+    justify-content: center;
+
+    &:hover {
+      background-color: var(--box-hover-background-color);
+    }
+  }
+
+  .mixed-color,
+  .grid-radio-item,
+  input[type='color'] {
+    &:focus-visible {
+      outline: 2px solid var(--focus-color);
+      outline-offset: 1px;
+    }
+  }
+
+  .swatch-fill {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+
+    &.default {
+      border: 1px solid var(--text-secondary-color);
+      // A diagonal slash marks "no custom color"
+      background: linear-gradient(to top right, transparent calc(50% - 1px), var(--text-secondary-color) calc(50% - 1px), var(--text-secondary-color) calc(50% + 1px), transparent calc(50% + 1px));
+    }
+  }
+
+  .custom-color {
+    gap: var(--spacing-half);
+    padding: 0 var(--spacing-half) 0 2px;
+
+    input[type='color'] {
+      width: 24px;
+      height: 22px;
+      padding: 0;
+      margin: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+  }
+}

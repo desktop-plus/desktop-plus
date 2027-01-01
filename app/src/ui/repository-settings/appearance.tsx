@@ -7,16 +7,12 @@ import { GridRadioGroup } from '../lib/grid-radio-group'
 import { Octicon, OcticonSymbol, iconForRepository } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
 import {
-  getRepositoryIconColorCss,
   getRepositoryIconColorStyle,
   getRepositoryIconSymbol,
-  RepositoryIconColors,
 } from '../octicons/repository-icon'
 import { DefaultKey, filterIconKeys, getLabel } from './icon-search'
 import { Repository } from '../../models/repository'
-
-const ColorKeys = [DefaultKey, ...RepositoryIconColors]
-const DefaultCustomColor = '#808080'
+import { RepositoryIconColorPicker } from './repository-icon-color-picker'
 
 interface IAppearanceProps {
   readonly repository: Repository
@@ -81,7 +77,10 @@ export class Appearance extends React.Component<
         <p id="repository-alias-description" className="appearance-description">
           Leave empty to use the repository name.
         </p>
-        {this.renderColorPicker()}
+        <RepositoryIconColorPicker
+          iconColor={this.props.iconColor}
+          onIconColorChanged={this.props.onIconColorChanged}
+        />
         <div className="appearance-section">
           <h2 id="repository-icon-heading">Icon</h2>
           <Row>
@@ -116,46 +115,6 @@ export class Appearance extends React.Component<
     )
   }
 
-  private renderColorPicker() {
-    const { iconColor } = this.props
-    const isValidColor = getRepositoryIconColorCss(iconColor) !== null
-    const customColor =
-      isValidColor && iconColor?.startsWith('#') ? iconColor : null
-
-    return (
-      <div className="appearance-section">
-        <h2 id="repository-icon-color-heading">Icon color</h2>
-        <div className="color-picker">
-          <GridRadioGroup
-            ariaLabelledBy="repository-icon-color-heading"
-            keys={ColorKeys}
-            selectedKey={isValidColor ? iconColor : DefaultKey}
-            onSelectionChanged={this.onColorSelected}
-            getItemLabel={getLabel}
-            renderItem={this.renderColorSwatch}
-          />
-          <label
-            className={classNames('custom-color', {
-              selected: customColor !== null,
-            })}
-          >
-            <input
-              type="color"
-              aria-label={
-                customColor !== null
-                  ? `Custom color, selected: ${customColor}`
-                  : 'Custom color'
-              }
-              value={customColor ?? DefaultCustomColor}
-              onChange={this.onCustomColorChanged}
-            />
-            Custom
-          </label>
-        </div>
-      </div>
-    )
-  }
-
   private renderIcon(symbol: OcticonSymbol | null) {
     return (
       <Octicon
@@ -168,23 +127,6 @@ export class Appearance extends React.Component<
 
   private renderIconOption = (key: string) =>
     this.renderIcon(getRepositoryIconSymbol(key))
-
-  private renderColorSwatch = (key: string) => (
-    <span
-      className={classNames('swatch-fill', { default: key === DefaultKey })}
-      style={{ backgroundColor: getRepositoryIconColorCss(key) ?? undefined }}
-    />
-  )
-
-  private onColorSelected = (key: string) => {
-    this.props.onIconColorChanged(key === DefaultKey ? null : key)
-  }
-
-  private onCustomColorChanged = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    this.props.onIconColorChanged(event.currentTarget.value)
-  }
 
   private onIconSelected = (key: string) => {
     this.props.onIconChanged(key === DefaultKey ? null : key)
