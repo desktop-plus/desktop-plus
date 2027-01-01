@@ -12,8 +12,7 @@ import {
   Repositoryish,
   RepositoryListGroup,
   getGroupKey,
-  getGroupForRepository,
-  getMultiAccountEndpoints,
+  getGroupDialogOptions,
   applyRepositoryGroupOrder,
   isReorderableRepositoryGroup,
   moveRepositoryGroupInOrder,
@@ -1108,30 +1107,13 @@ export class RepositoriesList extends React.Component<
     group: RepositoryListGroup,
     customName: string | null
   ) => {
-    const repositories = this.props.repositories.filter(
-      (r): r is Repository => r instanceof Repository
-    )
-
-    const groupKey = getGroupKey(group)
-    const multiAccountEndpoints = getMultiAccountEndpoints(
-      this.props.repositories,
-      this.props.accounts
-    )
-    const preselectedRepositoryIds = repositories
-      .filter(r =>
-        customName !== null
-          ? r.groupName === customName
-          : getGroupKey(getGroupForRepository(r, multiAccountEndpoints)) ===
-            groupKey
-      )
-      .map(r => r.id)
-
     this.props.dispatcher.showPopup({
       type: PopupType.CreateRepositoryGroup,
-      repositories,
-      preselectedRepositoryIds,
-      // Editing an automatic group creates a new custom group out of it
-      editedGroupName: customName ?? undefined,
+      ...getGroupDialogOptions(
+        { ...group, displayName: customName },
+        this.props.repositories,
+        this.props.accounts
+      ),
     })
   }
 

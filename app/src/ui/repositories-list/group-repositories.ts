@@ -166,6 +166,37 @@ export function getMultiAccountEndpoints(
   )
 }
 
+export function getGroupDialogOptions(
+  target: Repository | RepositoryListGroup,
+  allRepositories: ReadonlyArray<Repositoryish>,
+  accounts: ReadonlyArray<IAccountIdentity>
+) {
+  const repositories = allRepositories.filter(
+    (r): r is Repository => r instanceof Repository
+  )
+  const endpoints = getMultiAccountEndpoints(repositories, accounts)
+  const group =
+    target instanceof Repository
+      ? getGroupForRepository(target, endpoints)
+      : target
+  const groupKey = getGroupKey(group)
+  const preselectedRepositoryIds = repositories
+    .filter(r =>
+      group.displayName !== null
+        ? r.groupName === group.displayName
+        : r.groupName === null &&
+          getGroupKey(getGroupForRepository(r, endpoints)) === groupKey
+    )
+    .map(r => r.id)
+
+  return {
+    repositories,
+    preselectedRepositoryIds,
+    // Editing an automatic group creates a new custom group out of it.
+    editedGroupName: group.displayName ?? undefined,
+  }
+}
+
 /** Group repositories by owner or host, qualifying groups by account when needed. */
 export function groupRepositories(
   repositories: ReadonlyArray<Repositoryish>,

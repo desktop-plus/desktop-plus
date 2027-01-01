@@ -21,6 +21,7 @@ export type MenuEvent =
   | 'stash-all-changes'
   | 'show-preferences'
   | 'show-repository-preferences'
+  | 'show-group-preferences'
   | 'choose-repository'
   | 'open-working-directory'
   | 'update-branch-with-contribution-target-branch'

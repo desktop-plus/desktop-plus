@@ -52,7 +52,7 @@ import { CloningRepository } from '../models/cloning-repository'
 import { TitleBar, ZoomInfo, FullScreenInfo } from './window'
 
 import { RepositoriesList } from './repositories-list'
-import { getKnownGroupNames } from './repositories-list'
+import { getGroupDialogOptions, getKnownGroupNames } from './repositories-list'
 import { getRepositoryGroupOrder } from '../lib/stores/repository-group-order'
 import { Resizable } from './resizable'
 import { RepositoryView } from './repository'
@@ -548,6 +548,8 @@ export class App extends React.Component<IAppProps, IAppState> {
         return this.props.dispatcher.showPopup({ type: PopupType.Preferences })
       case 'show-repository-preferences':
         return this.showRepositoryPreferences()
+      case 'show-group-preferences':
+        return this.showGroupPreferences()
       case 'open-working-directory':
         return this.openCurrentRepositoryWorkingDirectory()
       case 'update-branch-with-contribution-target-branch':
@@ -4002,6 +4004,20 @@ export class App extends React.Component<IAppProps, IAppState> {
     }
 
     openRepositoryInNewWindow(path ?? repository.path)
+  }
+
+  private showGroupPreferences = () => {
+    const repository = this.getRepository()
+    if (repository instanceof Repository) {
+      this.props.dispatcher.showPopup({
+        type: PopupType.CreateRepositoryGroup,
+        ...getGroupDialogOptions(
+          repository,
+          this.state.repositories,
+          this.state.accounts
+        ),
+      })
+    }
   }
 
   private showRepositoryPreferences = () => {

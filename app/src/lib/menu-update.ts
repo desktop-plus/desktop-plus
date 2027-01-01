@@ -134,6 +134,7 @@ const allMenuIds: ReadonlyArray<MenuIDs> = [
   'show-branches-list',
   'open-working-directory',
   'show-repository-settings',
+  'show-group-preferences',
   'manage-remotes',
   'open-external-editor',
   'open-in-copilot-app',
@@ -256,6 +257,7 @@ function getRepositoryMenuBuilder(state: IAppState): MenuStateBuilder {
     'open-in-shell',
     'open-working-directory',
     'show-repository-settings',
+    'show-group-preferences',
     'manage-remotes',
     'go-to-commit-message',
     'show-changes',
@@ -431,6 +433,7 @@ function getRepositoryMenuBuilder(state: IAppState): MenuStateBuilder {
       'show-worktrees-list',
       'create-worktree',
       'show-repository-settings',
+      'show-group-preferences',
       'preview-pull-request',
     ]
     for (const id of disabledIds) {

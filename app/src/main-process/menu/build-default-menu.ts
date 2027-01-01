@@ -95,6 +95,12 @@ export function buildDefaultMenuTemplate({
           accelerator: 'CmdOrCtrl+Shift+,',
           click: emit('show-repository-preferences'),
         },
+        {
+          label: 'Group Settings…',
+          id: 'show-group-preferences',
+          accelerator: 'CmdOrCtrl+Alt+,',
+          click: emit('show-group-preferences'),
+        },
         separator,
         {
           label: 'Install Command Line Tool…',
@@ -164,6 +170,12 @@ export function buildDefaultMenuTemplate({
         id: 'repository-preferences',
         accelerator: 'CmdOrCtrl+Shift+,',
         click: emit('show-repository-preferences'),
+      },
+      {
+        label: 'Group options…',
+        id: 'show-group-preferences',
+        accelerator: 'CmdOrCtrl+Alt+,',
+        click: emit('show-group-preferences'),
       },
       separator,
       {

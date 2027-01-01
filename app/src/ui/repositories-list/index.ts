@@ -1,2 +1,2 @@
 export { RepositoriesList } from './repositories-list'
-export { getKnownGroupNames } from './group-repositories'
+export { getGroupDialogOptions, getKnownGroupNames } from './group-repositories'
