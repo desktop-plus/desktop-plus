@@ -18,14 +18,16 @@
   }
 
   .repository-list-selector {
-    height: clamp(100px, calc(100vh - 480px), 320px);
+    --repository-row-height: calc(1lh + var(--spacing));
+    height: calc(var(--repository-count) * var(--repository-row-height) + var(--spacing-half) + var(--spacing) + 1px);
+    max-height: clamp(100px, calc(100vh - 480px), 320px);
     margin: var(--spacing) calc(-1 * var(--spacing-double)) 0;
-    padding: var(--spacing-half) var(--spacing-double);
+    padding: var(--spacing-half) var(--spacing-double) var(--spacing);
     border-bottom: var(--base-border);
     overflow-y: auto;
 
     .no-repositories {
-      padding: var(--spacing-double);
+      padding: var(--spacing-half);
       color: var(--text-secondary-color);
       text-align: center;
     }

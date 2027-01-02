@@ -170,6 +170,7 @@ export class CreateRepositoryGroup extends React.Component<
 
   private renderRepositoryList() {
     const repositories = this.sortRepositories(this.getFilteredRepositories())
+    const rowCount = Math.max(1, this.props.repositories.length)
     const resultCount = `${repositories.length} ${
       repositories.length === 1 ? 'result' : 'results'
     }`
@@ -182,6 +183,7 @@ export class CreateRepositoryGroup extends React.Component<
         />
         <div
           className="repository-list-selector"
+          style={{ '--repository-count': rowCount } as React.CSSProperties}
           role="group"
           aria-label="Repositories to add to the group"
         >
