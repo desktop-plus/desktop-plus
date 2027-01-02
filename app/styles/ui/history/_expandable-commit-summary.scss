@@ -17,8 +17,11 @@
     }
   }
 
-  &.expanded #resizable-commit-description > .vertical-resize-handle {
-    display: none;
+  &.expanded,
+  &:not(.resizable-description) {
+    #resizable-commit-description > .vertical-resize-handle {
+      display: none;
+    }
   }
 
   .beneath-summary {

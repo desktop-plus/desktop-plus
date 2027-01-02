@@ -23,6 +23,8 @@ import { Account } from '../../models/account'
 import { Emoji } from '../../lib/emoji'
 import { VerticalResizable } from '../resizable'
 
+const minimumDescriptionHeight = 35
+
 function ResizableCommitDescription(props: {
   readonly isExpanded: boolean
   readonly children: React.ReactNode
@@ -36,7 +38,7 @@ function ResizableCommitDescription(props: {
       description="commit description"
       edge="bottom"
       maxHeightOnly={true}
-      minimumHeight={35}
+      minimumHeight={minimumDescriptionHeight}
       height={props.isExpanded ? undefined : height}
       onResize={setHeight}
       onReset={resetHeight}
@@ -99,6 +101,7 @@ interface IExpandableCommitSummaryState {
    * conjunction with the isExpanded prop.
    */
   readonly isOverflowed: boolean
+  readonly canShrinkDescription: boolean
 
   /**
    * The avatars associated with this commit. Used when rendering
@@ -145,7 +148,14 @@ function createState(
     (a, b) => a.email === b.email && a.name === b.name
   )
 
-  return { isOverflowed, summary, body, avatarUsers, hasEmptySummary }
+  return {
+    isOverflowed,
+    canShrinkDescription: false,
+    summary,
+    body,
+    avatarUsers,
+    hasEmptySummary,
+  }
 }
 
 function getCommitSummary(selectedCommits: ReadonlyArray<Commit>) {
@@ -230,7 +240,7 @@ export class ExpandableCommitSummary extends React.Component<
       if (ref) {
         this.resizeObserver.observe(ref)
       } else {
-        this.setState({ isOverflowed: false })
+        this.setState({ isOverflowed: false, canShrinkDescription: false })
       }
     }
   }
@@ -275,6 +285,9 @@ export class ExpandableCommitSummary extends React.Component<
     if (scrollView) {
       this.setState({
         isOverflowed: scrollView.scrollHeight > scrollView.offsetHeight,
+        canShrinkDescription:
+          (scrollView.parentElement?.offsetHeight ?? 0) >
+          minimumDescriptionHeight,
       })
     } else {
       if (this.state.isOverflowed) {
@@ -568,6 +581,8 @@ export class ExpandableCommitSummary extends React.Component<
   public render() {
     const className = classNames({
       expanded: this.props.isExpanded,
+      'resizable-description':
+        this.state.isOverflowed || this.state.canShrinkDescription,
     })
 
     return (
