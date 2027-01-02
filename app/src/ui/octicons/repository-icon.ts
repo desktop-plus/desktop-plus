@@ -155,13 +155,16 @@ export function getRepositoryIconColorStyle(
 
 /** Octicon props overriding the default repository icon with its custom icon and color. */
 export function getCustomRepositoryIconProps(
-  repository: Repository | CloningRepository
+  repository: Repository | CloningRepository,
+  iconColor?: string | null
 ): { symbol?: OcticonSymbol; style?: React.CSSProperties } {
   if (repository instanceof CloningRepository || repository.missing) {
     return {}
   }
 
   const symbol = getRepositoryIconSymbol(repository.icon)
-  const style = getRepositoryIconColorStyle(repository.iconColor)
+  const style = getRepositoryIconColorStyle(
+    iconColor === undefined ? repository.iconColor : iconColor
+  )
   return symbol === null ? { style } : { symbol, style }
 }

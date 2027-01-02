@@ -30,12 +30,8 @@ interface ICreateRepositoryGroupProps {
   /** The ids of the repositories to preselect in the list, if any */
   readonly preselectedRepositoryIds?: ReadonlyArray<number>
 
-  /**
-   * The name of the existing custom group being edited. When set, the dialog
-   * renames that group and unassigns the repositories that were part of it and
-   * have been deselected.
-   */
-  readonly editedGroupName?: string
+  /** Custom group name, null for automatic groups, omitted for new groups. */
+  readonly editedGroupName?: string | null
 }
 
 interface ICreateRepositoryGroupState {
@@ -122,23 +118,37 @@ export class CreateRepositoryGroup extends React.Component<
 
         <DialogFooter>
           <OkCancelButtonGroup
-            okButtonText={
-              isEditing
-                ? __DARWIN__
-                  ? 'Save Group'
-                  : 'Save group'
-                : __DARWIN__
-                ? 'Create Group'
-                : 'Create group'
-            }
-            okButtonDisabled={
-              this.state.groupName.length === 0 ||
-              this.state.selectedRepositoryIds.size === 0
-            }
+            okButtonText={this.getSubmitButtonText()}
+            okButtonDisabled={!this.canSubmit()}
           />
         </DialogFooter>
       </Dialog>
     )
+  }
+
+  private isColorOnly() {
+    return (
+      this.props.editedGroupName === null && this.state.groupName.length === 0
+    )
+  }
+
+  private canSubmit() {
+    const { selectedRepositoryIds, groupName, pendingIconColor } = this.state
+    return (
+      selectedRepositoryIds.size > 0 &&
+      (groupName.length > 0 ||
+        (this.isColorOnly() && pendingIconColor !== undefined))
+    )
+  }
+
+  private getSubmitButtonText() {
+    if (this.isColorOnly() && this.canSubmit()) {
+      return __DARWIN__ ? 'Save Color' : 'Save color'
+    }
+    if (this.props.editedGroupName != null) {
+      return __DARWIN__ ? 'Save Group' : 'Save group'
+    }
+    return __DARWIN__ ? 'Create Group' : 'Create group'
   }
 
   private getCommonIconColor() {
@@ -237,7 +247,10 @@ export class CreateRepositoryGroup extends React.Component<
             <Octicon
               className="repository-icon"
               symbol={iconForRepository(repository)}
-              {...getCustomRepositoryIconProps(repository)}
+              {...getCustomRepositoryIconProps(
+                repository,
+                isSelected ? this.state.pendingIconColor : undefined
+              )}
             />
             <HighlightText
               text={displayNameOf(repository)}
@@ -269,6 +282,10 @@ export class CreateRepositoryGroup extends React.Component<
   }
 
   private createGroup = async () => {
+    if (!this.canSubmit()) {
+      return
+    }
+
     const { dispatcher, repositories, editedGroupName } = this.props
     const { groupName, selectedRepositoryIds } = this.state
 
@@ -281,7 +298,7 @@ export class CreateRepositoryGroup extends React.Component<
     // of.
     const removedRepositories = repositories.filter(
       r =>
-        editedGroupName !== undefined &&
+        editedGroupName != null &&
         r.groupName === editedGroupName &&
         !selectedRepositoryIds.has(r.id)
     )
@@ -290,13 +307,13 @@ export class CreateRepositoryGroup extends React.Component<
 
     await dispatcher.changeRepositoriesGroupName(
       selectedRepositories,
-      groupName,
+      this.isColorOnly() ? undefined : groupName,
       this.state.pendingIconColor
     )
 
     // The repositories list only learns about the renamed repositories after
     // they're read back from the database, which happens after this runs
-    if (editedGroupName !== undefined && editedGroupName !== groupName) {
+    if (editedGroupName != null && editedGroupName !== groupName) {
       renameRepositoryGroupInOrder(
         getGroupKey({ kind: 'other', displayName: editedGroupName }),
         getGroupKey({ kind: 'other', displayName: groupName }),

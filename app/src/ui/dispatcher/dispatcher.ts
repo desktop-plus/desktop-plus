@@ -1108,12 +1108,11 @@ export class Dispatcher {
   }
 
   /**
-   * Assigns several repositories to a group at once, or clears their group when
-   * the name is null.
+   * Pass null to clear group names or undefined to change only the icon color.
    */
   public changeRepositoriesGroupName(
     repositories: ReadonlyArray<Repository>,
-    newGroupName: string | null,
+    newGroupName: string | null | undefined,
     iconColor?: string | null
   ): Promise<void> {
     return this.appStore._changeRepositoriesGroupName(

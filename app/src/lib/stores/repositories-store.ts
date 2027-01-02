@@ -581,16 +581,18 @@ export class RepositoriesStore extends TypedBaseStore<
    * Update the group name for a list of repositories in a single transaction.
    *
    * @param repositories  The repositories to update (typically a worktree family).
-   * @param groupName     The new group name to use.
+   * @param groupName     Pass undefined to keep group names or null to clear them.
    * @param iconColor     Omit to keep existing colors or pass null to reset them.
    */
   public async updateRepositoryGroupName(
     repositories: ReadonlyArray<Repository>,
-    groupName: string | null,
+    groupName: string | null | undefined,
     iconColor?: string | null
   ): Promise<void> {
-    const changes =
-      iconColor === undefined ? { groupName } : { groupName, iconColor }
+    const changes = {
+      ...(groupName !== undefined && { groupName }),
+      ...(iconColor !== undefined && { iconColor }),
+    }
     await this.db.transaction('rw', this.db.repositories, () =>
       Promise.all(
         repositories.map(r => this.db.repositories.update(r.id, changes))

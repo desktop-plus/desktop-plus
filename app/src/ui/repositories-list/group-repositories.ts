@@ -192,8 +192,7 @@ export function getGroupDialogOptions(
   return {
     repositories,
     preselectedRepositoryIds,
-    // Editing an automatic group creates a new custom group out of it.
-    editedGroupName: group.displayName ?? undefined,
+    editedGroupName: group.displayName,
   }
 }
 

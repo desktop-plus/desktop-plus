@@ -411,11 +411,8 @@ export type PopupDetail =
       /** The ids of the repositories to preselect in the list, if any */
       preselectedRepositoryIds?: ReadonlyArray<number>
 
-      /**
-       * The name of the existing custom group being edited. When set, the dialog
-       * edits that group instead of creating a new one.
-       */
-      editedGroupName?: string
+      /** Custom group name, null for automatic groups, omitted for new groups. */
+      editedGroupName?: string | null
     }
   | {
       type: PopupType.DeleteRepositoryGroup
